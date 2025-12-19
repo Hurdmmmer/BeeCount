@@ -20,6 +20,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
+        coreLibraryDesugaringEnabled true  // 启用 core library desugaring
     }
 
     kotlinOptions {
@@ -31,7 +32,7 @@ android {
         applicationId = "com.tntlikely.beecount"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 23  // Required by record_android for voice recording
+        minSdkVersion = flutter.minSdkVersion  // Required by record_android for voice recording
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -160,4 +161,7 @@ flutter {
 dependencies {
     // Google ML Kit 中文文本识别
     implementation 'com.google.mlkit:text-recognition-chinese:16.0.0'
+    
+    // Core library desugaring (AGP 8.6+ 需要)
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
 }

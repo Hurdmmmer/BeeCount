@@ -209,7 +209,7 @@ class _BeeAppState extends ConsumerState<BeeApp> with WidgetsBindingObserver {
                     },
                     child: Container(
                       padding: EdgeInsets.symmetric(
-                        vertical: 8.0.scaled(context, ref),
+                        vertical: 2.0.scaled(context, ref),
                         horizontal: 4.0.scaled(context, ref),
                       ),
                       child: Column(

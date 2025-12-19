@@ -24,14 +24,15 @@ class CategoryManagePage extends ConsumerStatefulWidget {
   ConsumerState<CategoryManagePage> createState() => _CategoryManagePageState();
 }
 
-class _CategoryManagePageState extends ConsumerState<CategoryManagePage> with TickerProviderStateMixin {
+class _CategoryManagePageState extends ConsumerState<CategoryManagePage>
+    with TickerProviderStateMixin {
   late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 2,
+      length: 3,
       vsync: this,
       initialIndex: widget.initialTabIndex,
     );
@@ -71,30 +72,43 @@ class _CategoryManagePageState extends ConsumerState<CategoryManagePage> with Ti
             tabs: [
               Tab(text: AppLocalizations.of(context).categoryExpense),
               Tab(text: AppLocalizations.of(context).categoryIncome),
+              // 转账
+              Tab(text: AppLocalizations.of(context).categoryTransfer),
             ],
           ),
           Expanded(
             child: categoriesWithCountAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stack) => Center(child: Text(AppLocalizations.of(context).categoryLoadFailed(error.toString()))),
+              error: (error, stack) => Center(
+                  child: Text(AppLocalizations.of(context)
+                      .categoryLoadFailed(error.toString()))),
               data: (categoriesWithCount) {
                 return Column(
                   children: [
                     // 提示信息
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      color: BeeTokens.isDark(context) ? Colors.blue[900]!.withValues(alpha: 0.3) : Colors.blue[50],
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      color: BeeTokens.isDark(context)
+                          ? Colors.blue[900]!.withValues(alpha: 0.3)
+                          : Colors.blue[50],
                       child: Row(
                         children: [
-                          Icon(Icons.info_outline, size: 16, color: BeeTokens.isDark(context) ? Colors.blue[300] : Colors.blue[700]),
+                          Icon(Icons.info_outline,
+                              size: 16,
+                              color: BeeTokens.isDark(context)
+                                  ? Colors.blue[300]
+                                  : Colors.blue[700]),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               AppLocalizations.of(context).categoryReorderTip,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: BeeTokens.isDark(context) ? Colors.blue[300] : Colors.blue[700],
+                                color: BeeTokens.isDark(context)
+                                    ? Colors.blue[300]
+                                    : Colors.blue[700],
                               ),
                             ),
                           ),
@@ -113,6 +127,10 @@ class _CategoryManagePageState extends ConsumerState<CategoryManagePage> with Ti
                             categoriesWithCount: categoriesWithCount,
                             kind: 'income',
                           ),
+                          _CategoryGridView(
+                            categoriesWithCount: categoriesWithCount,
+                            kind: 'transfer',
+                          ),
                         ],
                       ),
                     ),
@@ -127,7 +145,20 @@ class _CategoryManagePageState extends ConsumerState<CategoryManagePage> with Ti
   }
 
   void _addCategory() async {
-    final kind = _tabController.index == 0 ? 'expense' : 'income';
+    String kind;
+    switch (_tabController.index) {
+      case 0:
+        kind = 'expense';
+        break;
+      case 1:
+        kind = 'income';
+        break;
+      case 2:
+        kind = 'transfer';
+        break;
+      default:
+        kind = 'expense';
+    }
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => CategoryEditPage(kind: kind),
@@ -138,7 +169,8 @@ class _CategoryManagePageState extends ConsumerState<CategoryManagePage> with Ti
 }
 
 class _CategoryGridView extends ConsumerStatefulWidget {
-  final List<({db.Category category, int transactionCount})> categoriesWithCount;
+  final List<({db.Category category, int transactionCount})>
+      categoriesWithCount;
   final String kind;
 
   const _CategoryGridView({
@@ -174,12 +206,12 @@ class _CategoryGridViewState extends ConsumerState<_CategoryGridView> {
     // 获取当前类型的一级分类
     final topLevelCategories = widget.categoriesWithCount
         .where((item) =>
-            item.category.kind == widget.kind &&
-            item.category.level == 1)
+            item.category.kind == widget.kind && item.category.level == 1)
         .toList();
 
     // 按 sortOrder 排序
-    topLevelCategories.sort((a, b) => a.category.sortOrder.compareTo(b.category.sortOrder));
+    topLevelCategories
+        .sort((a, b) => a.category.sortOrder.compareTo(b.category.sortOrder));
 
     // 构建父分类ID集合，用于快速判断是否有子分类
     final parentIds = widget.categoriesWithCount
@@ -249,8 +281,8 @@ class _CategoryGridViewState extends ConsumerState<_CategoryGridView> {
             Text(
               AppLocalizations.of(context).categoryEmpty,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: BeeTokens.textSecondary(context),
-              ),
+                    color: BeeTokens.textSecondary(context),
+                  ),
             ),
           ],
         ),
@@ -287,7 +319,8 @@ class _CategoryGridViewState extends ConsumerState<_CategoryGridView> {
     );
   }
 
-  Future<void> _onReorderTopLevel(int oldIndex, int newIndex, List<_CategoryItem> topLevelCategories) async {
+  Future<void> _onReorderTopLevel(int oldIndex, int newIndex,
+      List<_CategoryItem> topLevelCategories) async {
     if (oldIndex < newIndex) {
       newIndex -= 1;
     }
@@ -312,7 +345,6 @@ class _CategoryGridViewState extends ConsumerState<_CategoryGridView> {
     // 3. 刷新 provider 以同步其他地方的数据
     ref.invalidate(categoriesWithCountProvider);
   }
-
 
   void _onCategoryTap(_CategoryItem item) async {
     if (item.isSubCategory) {
@@ -440,7 +472,10 @@ class _CategoryCard extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: item.isSubCategory
                           ? Colors.orange.withValues(alpha: 0.2)
-                          : Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                          : Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -458,7 +493,8 @@ class _CategoryCard extends ConsumerWidget {
                       CategoryUtils.getDisplayName(item.category.name, context),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                             fontSize: item.isSubCategory ? 10 : 12,
-                            color: item.isSubCategory ? Colors.orange[900] : null,
+                            color:
+                                item.isSubCategory ? Colors.orange[900] : null,
                           ),
                       textAlign: TextAlign.center,
                       maxLines: 1,
@@ -467,7 +503,9 @@ class _CategoryCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    AppLocalizations.of(context).categoryMigrationTransactionLabel(item.transactionCount),
+                    AppLocalizations.of(context)
+                        .categoryMigrationTransactionLabel(
+                            item.transactionCount),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: item.isSubCategory
                               ? Colors.orange[700]
@@ -508,7 +546,8 @@ class _CategoryCard extends ConsumerWidget {
 /// 子分类对话框
 class _SubcategoryDialog extends ConsumerStatefulWidget {
   final db.Category parentCategory;
-  final List<({db.Category category, int transactionCount})> categoriesWithCount;
+  final List<({db.Category category, int transactionCount})>
+      categoriesWithCount;
   final Function(db.Category) onSubCategoryTap;
   final VoidCallback onAddSubCategory;
   final VoidCallback onEditParentCategory;
@@ -592,10 +631,11 @@ class _SubcategoryDialogState extends ConsumerState<_SubcategoryDialog> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    CategoryUtils.getDisplayName(widget.parentCategory.name, context),
+                    CategoryUtils.getDisplayName(
+                        widget.parentCategory.name, context),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
                 ),
                 IconButton(
@@ -603,7 +643,8 @@ class _SubcategoryDialogState extends ConsumerState<_SubcategoryDialog> {
                   icon: const Icon(Icons.close),
                   iconSize: 20,
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  constraints:
+                      const BoxConstraints(minWidth: 32, minHeight: 32),
                 ),
               ],
             ),
@@ -758,18 +799,22 @@ class _DialogSubCategoryCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Text(
                 CategoryUtils.getDisplayName(category.name, context),
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 10),
+                style: Theme.of(context)
+                    .textTheme
+                    .labelSmall
+                    ?.copyWith(fontSize: 10),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             Text(
-              AppLocalizations.of(context).categoryMigrationTransactionLabel(transactionCount),
+              AppLocalizations.of(context)
+                  .categoryMigrationTransactionLabel(transactionCount),
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.outline,
-                fontSize: 9,
-              ),
+                    color: Theme.of(context).colorScheme.outline,
+                    fontSize: 9,
+                  ),
             ),
           ],
         ),
@@ -777,4 +822,3 @@ class _DialogSubCategoryCard extends StatelessWidget {
     );
   }
 }
-

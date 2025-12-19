@@ -62,11 +62,13 @@ class LocalRepository extends BaseRepository {
   Future<int> ledgerCount() => _ledgerRepo.ledgerCount();
 
   @override
-  Future<({int dayCount, int txCount})> getCountsForLedger({required int ledgerId}) =>
+  Future<({int dayCount, int txCount})> getCountsForLedger(
+          {required int ledgerId}) =>
       _ledgerRepo.getCountsForLedger(ledgerId: ledgerId);
 
   @override
-  Future<({int dayCount, int txCount})> getCountsAll() => _ledgerRepo.getCountsAll();
+  Future<({int dayCount, int txCount})> getCountsAll() =>
+      _ledgerRepo.getCountsAll();
 
   @override
   Future<({double balance, int transactionCount})> getLedgerStats({
@@ -89,7 +91,8 @@ class LocalRepository extends BaseRepository {
       _ledgerRepo.updateLedgerName(id: id, name: name);
 
   @override
-  Future<void> updateLedger({required int id, String? name, String? currency}) =>
+  Future<void> updateLedger(
+          {required int id, String? name, String? currency}) =>
       _ledgerRepo.updateLedger(id: id, name: name, currency: currency);
 
   @override
@@ -118,46 +121,56 @@ class LocalRepository extends BaseRepository {
   // ============================================
 
   @override
-  Stream<List<Transaction>> watchRecentTransactions({required int ledgerId, int limit = 20}) =>
-      _transactionRepo.watchRecentTransactions(ledgerId: ledgerId, limit: limit);
+  Stream<List<Transaction>> watchRecentTransactions(
+          {required int ledgerId, int limit = 20}) =>
+      _transactionRepo.watchRecentTransactions(
+          ledgerId: ledgerId, limit: limit);
 
   @override
-  Stream<List<Transaction>> watchTransactionsInMonth({required int ledgerId, required DateTime month}) =>
-      _transactionRepo.watchTransactionsInMonth(ledgerId: ledgerId, month: month);
+  Stream<List<Transaction>> watchTransactionsInMonth(
+          {required int ledgerId, required DateTime month}) =>
+      _transactionRepo.watchTransactionsInMonth(
+          ledgerId: ledgerId, month: month);
 
   @override
-  Stream<List<({Transaction t, Category? category})>> watchTransactionsWithCategoryAll({required int ledgerId}) =>
-      _transactionRepo.watchTransactionsWithCategoryAll(ledgerId: ledgerId);
+  Stream<List<({Transaction t, Category? category})>>
+      watchTransactionsWithCategoryAll({required int ledgerId}) =>
+          _transactionRepo.watchTransactionsWithCategoryAll(ledgerId: ledgerId);
 
   @override
-  Stream<List<({Transaction t, Category? category})>> watchTransactionsWithCategoryInMonth({
+  Stream<List<({Transaction t, Category? category})>>
+      watchTransactionsWithCategoryInMonth({
     required int ledgerId,
     required DateTime month,
   }) =>
-      _transactionRepo.watchTransactionsWithCategoryInMonth(ledgerId: ledgerId, month: month);
+          _transactionRepo.watchTransactionsWithCategoryInMonth(
+              ledgerId: ledgerId, month: month);
 
   @override
-  Stream<List<({Transaction t, Category? category})>> watchTransactionsWithCategoryInYear({
+  Stream<List<({Transaction t, Category? category})>>
+      watchTransactionsWithCategoryInYear({
     required int ledgerId,
     required int year,
   }) =>
-      _transactionRepo.watchTransactionsWithCategoryInYear(ledgerId: ledgerId, year: year);
+          _transactionRepo.watchTransactionsWithCategoryInYear(
+              ledgerId: ledgerId, year: year);
 
   @override
-  Stream<List<({Transaction t, Category? category})>> watchTransactionsForCategoryInRange({
+  Stream<List<({Transaction t, Category? category})>>
+      watchTransactionsForCategoryInRange({
     required int ledgerId,
     required DateTime start,
     required DateTime end,
     int? categoryId,
     required String type,
   }) =>
-      _transactionRepo.watchTransactionsForCategoryInRange(
-        ledgerId: ledgerId,
-        start: start,
-        end: end,
-        categoryId: categoryId,
-        type: type,
-      );
+          _transactionRepo.watchTransactionsForCategoryInRange(
+            ledgerId: ledgerId,
+            start: start,
+            end: end,
+            categoryId: categoryId,
+            type: type,
+          );
 
   @override
   Future<int> addTransaction({
@@ -206,18 +219,21 @@ class LocalRepository extends BaseRepository {
       );
 
   @override
-  Future<void> deleteTransaction(int id) => _transactionRepo.deleteTransaction(id);
+  Future<void> deleteTransaction(int id) =>
+      _transactionRepo.deleteTransaction(id);
 
   @override
-  Future<Transaction?> getTransactionById(int id) => _transactionRepo.getTransactionById(id);
+  Future<Transaction?> getTransactionById(int id) =>
+      _transactionRepo.getTransactionById(id);
 
   @override
   Future<int> insertTransactionCompanion(TransactionsCompanion item) =>
       _transactionRepo.insertTransactionCompanion(item);
 
   @override
-  Stream<List<({Transaction t, Category? category})>> transactionsWithCategoryAll({required int ledgerId}) =>
-      _transactionRepo.transactionsWithCategoryAll(ledgerId: ledgerId);
+  Stream<List<({Transaction t, Category? category})>>
+      transactionsWithCategoryAll({required int ledgerId}) =>
+          _transactionRepo.transactionsWithCategoryAll(ledgerId: ledgerId);
 
   @override
   Future<int> countByTypeInRange({
@@ -294,7 +310,8 @@ class LocalRepository extends BaseRepository {
       _transactionRepo.getLastTransactionByLedger(ledgerId);
 
   @override
-  Future<void> updateTransactionLedger({required int id, required int ledgerId}) =>
+  Future<void> updateTransactionLedger(
+          {required int id, required int ledgerId}) =>
       _transactionRepo.updateTransactionLedger(id: id, ledgerId: ledgerId);
 
   // ============================================
@@ -302,7 +319,8 @@ class LocalRepository extends BaseRepository {
   // ============================================
 
   @override
-  Future<int> createCategory({required String name, required String kind, String? icon}) =>
+  Future<int> createCategory(
+          {required String name, required String kind, String? icon}) =>
       _categoryRepo.createCategory(name: name, kind: kind, icon: icon);
 
   @override
@@ -349,7 +367,8 @@ class LocalRepository extends BaseRepository {
       _categoryRepo.getUsableCategories(kind);
 
   @override
-  Future<bool> isCategoryNameDuplicate({required String name, int? excludeId}) =>
+  Future<bool> isCategoryNameDuplicate(
+          {required String name, int? excludeId}) =>
       _categoryRepo.isCategoryNameDuplicate(name: name, excludeId: excludeId);
 
   @override
@@ -369,8 +388,9 @@ class LocalRepository extends BaseRepository {
       _categoryRepo.getAllCategoryTransactionCounts();
 
   @override
-  Future<({int totalCount, double totalAmount, double averageAmount})> getCategorySummary(int categoryId) =>
-      _categoryRepo.getCategorySummary(categoryId);
+  Future<({int totalCount, double totalAmount, double averageAmount})>
+      getCategorySummary(int categoryId) =>
+          _categoryRepo.getCategorySummary(categoryId);
 
   @override
   Future<List<Transaction>> getTransactionsByCategory(int categoryId) =>
@@ -389,21 +409,23 @@ class LocalRepository extends BaseRepository {
       );
 
   @override
-  Future<int> migrateCategory({required int fromCategoryId, required int toCategoryId}) =>
+  Future<int> migrateCategory(
+          {required int fromCategoryId, required int toCategoryId}) =>
       _categoryRepo.migrateCategory(
         fromCategoryId: fromCategoryId,
         toCategoryId: toCategoryId,
       );
 
   @override
-  Future<({int migratedTransactions, int migratedSubCategories})> migrateCategoryTransactions({
+  Future<({int migratedTransactions, int migratedSubCategories})>
+      migrateCategoryTransactions({
     required int fromCategoryId,
     required int toCategoryId,
   }) =>
-      _categoryRepo.migrateCategoryTransactions(
-        fromCategoryId: fromCategoryId,
-        toCategoryId: toCategoryId,
-      );
+          _categoryRepo.migrateCategoryTransactions(
+            fromCategoryId: fromCategoryId,
+            toCategoryId: toCategoryId,
+          );
 
   @override
   Future<({int transactionCount, bool canMigrate})> getCategoryMigrationInfo({
@@ -416,7 +438,8 @@ class LocalRepository extends BaseRepository {
       );
 
   @override
-  Future<void> updateCategorySortOrders(List<({int id, int sortOrder})> updates) =>
+  Future<void> updateCategorySortOrders(
+          List<({int id, int sortOrder})> updates) =>
       _categoryRepo.updateCategorySortOrders(updates);
 
   @override
@@ -428,7 +451,8 @@ class LocalRepository extends BaseRepository {
       _categoryRepo.watchCategory(categoryId);
 
   @override
-  Stream<List<Transaction>> watchTransactionsByCategory(int categoryId, {int? ledgerId}) =>
+  Stream<List<Transaction>> watchTransactionsByCategory(int categoryId,
+          {int? ledgerId}) =>
       _categoryRepo.watchTransactionsByCategory(categoryId, ledgerId: ledgerId);
 
   @override
@@ -436,8 +460,8 @@ class LocalRepository extends BaseRepository {
       _categoryRepo.watchCategoryWithSubs(categoryId);
 
   @override
-  Stream<List<({Category category, int transactionCount})>> watchCategoriesWithCount() =>
-      _categoryRepo.watchCategoriesWithCount();
+  Stream<List<({Category category, int transactionCount})>>
+      watchCategoriesWithCount() => _categoryRepo.watchCategoriesWithCount();
 
   @override
   Future<List<Category>> getAllCategories() => _categoryRepo.getAllCategories();
@@ -465,7 +489,8 @@ class LocalRepository extends BaseRepository {
   Future<List<Account>> getAllAccounts() => _accountRepo.getAllAccounts();
 
   @override
-  Future<Account?> getAccount(int accountId) => _accountRepo.getAccount(accountId);
+  Future<Account?> getAccount(int accountId) =>
+      _accountRepo.getAccount(accountId);
 
   @override
   Future<List<Account>> getAvailableAccountsForLedger(int ledgerId) =>
@@ -543,23 +568,25 @@ class LocalRepository extends BaseRepository {
       _accountRepo.getAccountIncome(accountId);
 
   @override
-  Future<({double balance, double expense, double income})> getAccountStats(int accountId) =>
+  Future<({double balance, double expense, double income})> getAccountStats(
+          int accountId) =>
       _accountRepo.getAccountStats(accountId);
 
   @override
-  Future<Map<int, ({double balance, double expense, double income})>> getAllAccountStats() =>
-      _accountRepo.getAllAccountStats();
+  Future<Map<int, ({double balance, double expense, double income})>>
+      getAllAccountStats() => _accountRepo.getAllAccountStats();
 
   @override
-  Future<({double totalBalance, double totalExpense, double totalIncome})> getAllAccountsTotalStats() =>
-      _accountRepo.getAllAccountsTotalStats();
+  Future<({double totalBalance, double totalExpense, double totalIncome})>
+      getAllAccountsTotalStats() => _accountRepo.getAllAccountsTotalStats();
 
   @override
   Future<Map<int, int>> getAccountUsageInLedgers(int accountId) =>
       _accountRepo.getAccountUsageInLedgers(accountId);
 
   @override
-  Future<int> migrateAccount({required int fromAccountId, required int toAccountId}) =>
+  Future<int> migrateAccount(
+          {required int fromAccountId, required int toAccountId}) =>
       _accountRepo.migrateAccount(
         fromAccountId: fromAccountId,
         toAccountId: toAccountId,
@@ -586,33 +613,42 @@ class LocalRepository extends BaseRepository {
   // ============================================
 
   @override
-  Future<List<({int? id, String name, String? icon, double total})>> totalsByCategory({
+  Future<List<({int? id, String name, String? icon, double total})>>
+      totalsByCategory({
     required int ledgerId,
     required String type,
     required DateTime start,
     required DateTime end,
   }) =>
-      _statisticsRepo.totalsByCategory(
-        ledgerId: ledgerId,
-        type: type,
-        start: start,
-        end: end,
-      );
-
-  @override
-  Future<List<({int? id, String name, String? icon, int? parentId, int level, double total})>>
-      totalsByCategoryWithHierarchy({
-    required int ledgerId,
-    required String type,
-    required DateTime start,
-    required DateTime end,
-  }) =>
-          _statisticsRepo.totalsByCategoryWithHierarchy(
+          _statisticsRepo.totalsByCategory(
             ledgerId: ledgerId,
             type: type,
             start: start,
             end: end,
           );
+
+  @override
+  Future<
+      List<
+          ({
+            int? id,
+            String name,
+            String? icon,
+            int? parentId,
+            int level,
+            double total
+          })>> totalsByCategoryWithHierarchy({
+    required int ledgerId,
+    required String type,
+    required DateTime start,
+    required DateTime end,
+  }) =>
+      _statisticsRepo.totalsByCategoryWithHierarchy(
+        ledgerId: ledgerId,
+        type: type,
+        start: start,
+        end: end,
+      );
 
   @override
   Future<List<({DateTime day, double total})>> totalsByDay({
@@ -682,6 +718,37 @@ class LocalRepository extends BaseRepository {
         year: year,
       );
 
+  // ✨ 负债数据查询方法
+  @override
+  Future<List<({DateTime day, double total})>> debtTotalsByDay({
+    required int ledgerId,
+    required DateTime start,
+    required DateTime end,
+  }) =>
+      _statisticsRepo.debtTotalsByDay(
+        ledgerId: ledgerId,
+        start: start,
+        end: end,
+      );
+
+  @override
+  Future<List<({DateTime month, double total})>> debtTotalsByMonth({
+    required int ledgerId,
+    required int year,
+  }) =>
+      _statisticsRepo.debtTotalsByMonth(
+        ledgerId: ledgerId,
+        year: year,
+      );
+
+  @override
+  Future<List<({int year, double total})>> debtTotalsByYearSeries({
+    required int ledgerId,
+  }) =>
+      _statisticsRepo.debtTotalsByYearSeries(
+        ledgerId: ledgerId,
+      );
+
   // ============================================
   // RecurringTransactionRepository 接口实现 - 委托给 LocalRecurringTransactionRepository
   // ============================================
@@ -691,11 +758,13 @@ class LocalRepository extends BaseRepository {
       _recurringTransactionRepo.getAllRecurringTransactions();
 
   @override
-  Future<List<RecurringTransaction>> getRecurringTransactionsByLedger(int ledgerId) =>
+  Future<List<RecurringTransaction>> getRecurringTransactionsByLedger(
+          int ledgerId) =>
       _recurringTransactionRepo.getRecurringTransactionsByLedger(ledgerId);
 
   @override
-  Future<List<RecurringTransaction>> getEnabledRecurringTransactions(int ledgerId) =>
+  Future<List<RecurringTransaction>> getEnabledRecurringTransactions(
+          int ledgerId) =>
       _recurringTransactionRepo.getEnabledRecurringTransactions(ledgerId);
 
   @override
@@ -789,11 +858,13 @@ class LocalRepository extends BaseRepository {
       _recurringTransactionRepo.watchAllRecurringTransactions();
 
   @override
-  Stream<List<RecurringTransaction>> watchRecurringTransactionsByLedger(int ledgerId) =>
+  Stream<List<RecurringTransaction>> watchRecurringTransactionsByLedger(
+          int ledgerId) =>
       _recurringTransactionRepo.watchRecurringTransactionsByLedger(ledgerId);
 
   @override
-  Future<void> batchInsertRecurringTransactions(List<RecurringTransactionsCompanion> items) =>
+  Future<void> batchInsertRecurringTransactions(
+          List<RecurringTransactionsCompanion> items) =>
       _recurringTransactionRepo.batchInsertRecurringTransactions(items);
 
   // ============================================
@@ -817,32 +888,28 @@ class LocalRepository extends BaseRepository {
       _aiRepo.updateConversation(conversation);
 
   @override
-  Future<void> deleteConversation(int id) =>
-      _aiRepo.deleteConversation(id);
+  Future<void> deleteConversation(int id) => _aiRepo.deleteConversation(id);
 
   @override
   Stream<List<Message>> watchMessages(int conversationId) =>
       _aiRepo.watchMessages(conversationId);
 
   @override
-  Future<Message?> getMessageById(int id) =>
-      _aiRepo.getMessageById(id);
+  Future<Message?> getMessageById(int id) => _aiRepo.getMessageById(id);
 
   @override
   Future<int> createMessage(MessagesCompanion message) =>
       _aiRepo.createMessage(message);
 
   @override
-  Future<void> updateMessage(Message message) =>
-      _aiRepo.updateMessage(message);
+  Future<void> updateMessage(Message message) => _aiRepo.updateMessage(message);
 
   @override
   Future<void> deleteMessagesByConversation(int conversationId) =>
       _aiRepo.deleteMessagesByConversation(conversationId);
 
   @override
-  Future<void> deleteMessage(int id) =>
-      _aiRepo.deleteMessage(id);
+  Future<void> deleteMessage(int id) => _aiRepo.deleteMessage(id);
 
   @override
   Future<Message?> getMessageByTransactionId(int transactionId) =>
@@ -897,14 +964,16 @@ class LocalRepository extends BaseRepository {
     required int transactionId,
     required List<int> tagIds,
   }) =>
-      _tagRepo.addTagsToTransaction(transactionId: transactionId, tagIds: tagIds);
+      _tagRepo.addTagsToTransaction(
+          transactionId: transactionId, tagIds: tagIds);
 
   @override
   Future<void> removeTagFromTransaction({
     required int transactionId,
     required int tagId,
   }) =>
-      _tagRepo.removeTagFromTransaction(transactionId: transactionId, tagId: tagId);
+      _tagRepo.removeTagFromTransaction(
+          transactionId: transactionId, tagId: tagId);
 
   @override
   Future<void> removeAllTagsFromTransaction(int transactionId) =>
@@ -915,14 +984,16 @@ class LocalRepository extends BaseRepository {
     required int transactionId,
     required List<int> tagIds,
   }) =>
-      _tagRepo.updateTransactionTags(transactionId: transactionId, tagIds: tagIds);
+      _tagRepo.updateTransactionTags(
+          transactionId: transactionId, tagIds: tagIds);
 
   @override
   Future<List<Tag>> getTagsForTransaction(int transactionId) =>
       _tagRepo.getTagsForTransaction(transactionId);
 
   @override
-  Future<Map<int, List<Tag>>> getTagsForTransactions(List<int> transactionIds) =>
+  Future<Map<int, List<Tag>>> getTagsForTransactions(
+          List<int> transactionIds) =>
       _tagRepo.getTagsForTransactions(transactionIds);
 
   @override
@@ -951,7 +1022,8 @@ class LocalRepository extends BaseRepository {
     required DateTime start,
     required DateTime end,
   }) =>
-      _tagRepo.getTransactionsByTagInRange(tagId: tagId, start: start, end: end);
+      _tagRepo.getTransactionsByTagInRange(
+          tagId: tagId, start: start, end: end);
 
   @override
   Stream<List<Tag>> watchAllTags() => _tagRepo.watchAllTags();
@@ -1012,13 +1084,15 @@ class LocalRepository extends BaseRepository {
     int? startDay,
     bool? enabled,
   }) =>
-      _budgetRepo.updateBudget(id, amount: amount, startDay: startDay, enabled: enabled);
+      _budgetRepo.updateBudget(id,
+          amount: amount, startDay: startDay, enabled: enabled);
 
   @override
   Future<void> deleteBudget(int id) => _budgetRepo.deleteBudget(id);
 
   @override
-  Future<Budget?> getTotalBudget(int ledgerId) => _budgetRepo.getTotalBudget(ledgerId);
+  Future<Budget?> getTotalBudget(int ledgerId) =>
+      _budgetRepo.getTotalBudget(ledgerId);
 
   @override
   Future<List<Budget>> getCategoryBudgets(int ledgerId) =>
@@ -1029,10 +1103,12 @@ class LocalRepository extends BaseRepository {
       _budgetRepo.getBudgetByCategory(ledgerId, categoryId);
 
   @override
-  Future<List<Budget>> getAllBudgets(int ledgerId) => _budgetRepo.getAllBudgets(ledgerId);
+  Future<List<Budget>> getAllBudgets(int ledgerId) =>
+      _budgetRepo.getAllBudgets(ledgerId);
 
   @override
-  Future<List<Budget>> getAllBudgetsForExport() => _budgetRepo.getAllBudgetsForExport();
+  Future<List<Budget>> getAllBudgetsForExport() =>
+      _budgetRepo.getAllBudgetsForExport();
 
   @override
   Future<BudgetUsage> getBudgetUsage(int budgetId, DateTime month) =>
@@ -1043,9 +1119,11 @@ class LocalRepository extends BaseRepository {
       _budgetRepo.getBudgetOverview(ledgerId, month);
 
   @override
-  Future<List<CategoryBudgetUsage>> getCategoryBudgetUsages(int ledgerId, DateTime month) =>
+  Future<List<CategoryBudgetUsage>> getCategoryBudgetUsages(
+          int ledgerId, DateTime month) =>
       _budgetRepo.getCategoryBudgetUsages(ledgerId, month);
 
   @override
-  Stream<List<Budget>> watchBudgets(int ledgerId) => _budgetRepo.watchBudgets(ledgerId);
+  Stream<List<Budget>> watchBudgets(int ledgerId) =>
+      _budgetRepo.watchBudgets(ledgerId);
 }

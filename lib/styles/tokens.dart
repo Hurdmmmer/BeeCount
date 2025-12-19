@@ -96,8 +96,9 @@ class BeeTokens {
   /// 胶囊切换器背景色
   /// - 亮色模式：rgba(0,0,0,0.06) (浅灰透明)
   /// - 暗黑模式：#2C2C2E (深灰)
-  static Color surfaceCapsule(BuildContext context) =>
-      isDark(context) ? const Color(0xFF2C2C2E) : Colors.black.withOpacity(0.06);
+  static Color surfaceCapsule(BuildContext context) => isDark(context)
+      ? const Color(0xFF2C2C2E)
+      : Colors.black.withValues(alpha: 0.06);
 
   /// 弹出层/浮层内卡片背景色（如二级分类选择）
   /// - 亮色模式：#FFFFFF (白色)
@@ -126,18 +127,16 @@ class BeeTokens {
   /// 选中状态背景色（列表项选中、高亮）
   /// - 亮色模式：主题色 8% 透明度
   /// - 暗黑模式：主题色 15% 透明度
-  static Color surfaceSelected(BuildContext context) =>
-      isDark(context)
-          ? Theme.of(context).colorScheme.primary.withOpacity(0.15)
-          : Theme.of(context).colorScheme.primary.withOpacity(0.08);
+  static Color surfaceSelected(BuildContext context) => isDark(context)
+      ? Theme.of(context).colorScheme.primary.withOpacity(0.15)
+      : Theme.of(context).colorScheme.primary.withOpacity(0.08);
 
   /// 悬停/按压状态背景色
   /// - 亮色模式：rgba(0,0,0,0.04)
   /// - 暗黑模式：rgba(255,255,255,0.08)
-  static Color surfaceHover(BuildContext context) =>
-      isDark(context)
-          ? Colors.white.withOpacity(0.08)
-          : Colors.black.withOpacity(0.04);
+  static Color surfaceHover(BuildContext context) => isDark(context)
+      ? Colors.white.withOpacity(0.08)
+      : Colors.black.withOpacity(0.04);
 
   // ========== 文字颜色 Token (Text) ==========
 
@@ -151,25 +150,21 @@ class BeeTokens {
   /// - 亮色模式：rgba(0,0,0,0.54) 即 Colors.black54
   /// - 暗黑模式：rgba(255,255,255,0.7)
   static Color textSecondary(BuildContext context) =>
-      isDark(context)
-          ? Colors.white.withOpacity(0.7)
-          : const Color(0x8A000000);
+      isDark(context) ? Colors.white.withOpacity(0.7) : const Color(0x8A000000);
 
   /// 提示文字颜色（placeholder、hint、辅助说明）
   /// - 亮色模式：#9CA3AF (灰400)
   /// - 暗黑模式：rgba(255,255,255,0.54)
-  static Color textTertiary(BuildContext context) =>
-      isDark(context)
-          ? Colors.white.withOpacity(0.54)
-          : const Color(0xFF9CA3AF);
+  static Color textTertiary(BuildContext context) => isDark(context)
+      ? Colors.white.withOpacity(0.54)
+      : const Color(0xFF9CA3AF);
 
   /// 禁用文字颜色
   /// - 亮色模式：rgba(0,0,0,0.26)
   /// - 暗黑模式：rgba(255,255,255,0.38)
-  static Color textDisabled(BuildContext context) =>
-      isDark(context)
-          ? Colors.white.withOpacity(0.38)
-          : Colors.black.withOpacity(0.26);
+  static Color textDisabled(BuildContext context) => isDark(context)
+      ? Colors.white.withOpacity(0.38)
+      : Colors.black.withOpacity(0.26);
 
   /// 反色文字（用于深色背景上的白色文字）
   /// - 亮色模式：#FFFFFF
@@ -190,10 +185,9 @@ class BeeTokens {
   /// Header 内次要文字颜色（用于 PrimaryHeader 内的副标题）
   /// - 亮色模式：rgba(255,255,255,0.8)（在主题色背景上）
   /// - 暗黑模式：rgba(255,255,255,0.7)（在黑色背景上）
-  static Color textOnHeaderSecondary(BuildContext context) =>
-      isDark(context)
-          ? Colors.white.withOpacity(0.7)
-          : Colors.white.withOpacity(0.8);
+  static Color textOnHeaderSecondary(BuildContext context) => isDark(context)
+      ? Colors.white.withOpacity(0.7)
+      : Colors.white.withOpacity(0.8);
 
   // ========== 图标颜色 Token (Icon) ==========
 
@@ -206,60 +200,53 @@ class BeeTokens {
   /// 次要图标颜色
   /// - 亮色模式：rgba(0,0,0,0.54)
   /// - 暗黑模式：rgba(255,255,255,0.7)
-  static Color iconSecondary(BuildContext context) =>
-      isDark(context)
-          ? Colors.white.withOpacity(0.7)
-          : Colors.black.withOpacity(0.54);
+  static Color iconSecondary(BuildContext context) => isDark(context)
+      ? Colors.white.withOpacity(0.7)
+      : Colors.black.withOpacity(0.54);
 
   /// 提示图标颜色
   /// - 亮色模式：rgba(0,0,0,0.38)
   /// - 暗黑模式：rgba(255,255,255,0.54)
-  static Color iconTertiary(BuildContext context) =>
-      isDark(context)
-          ? Colors.white.withOpacity(0.54)
-          : Colors.black.withOpacity(0.38);
+  static Color iconTertiary(BuildContext context) => isDark(context)
+      ? Colors.white.withOpacity(0.54)
+      : Colors.black.withOpacity(0.38);
 
   // ========== 边框/分割线 Token (Border) ==========
 
   /// 分割线颜色
   /// - 亮色模式：rgba(0,0,0,0.06)
   /// - 暗黑模式：主题色 30% 透明度
-  static Color divider(BuildContext context) =>
-      isDark(context)
-          ? Theme.of(context).colorScheme.primary.withOpacity(0.3)
-          : Colors.black.withOpacity(0.06);
+  static Color divider(BuildContext context) => isDark(context)
+      ? Theme.of(context).colorScheme.primary.withOpacity(0.3)
+      : Colors.black.withOpacity(0.06);
 
   /// 边框颜色（卡片边框）
   /// - 亮色模式：transparent（使用阴影）
   /// - 暗黑模式：主题色 30% 透明度
-  static Color border(BuildContext context) =>
-      isDark(context)
-          ? Theme.of(context).colorScheme.primary.withOpacity(0.3)
-          : Colors.transparent;
+  static Color border(BuildContext context) => isDark(context)
+      ? Theme.of(context).colorScheme.primary.withOpacity(0.3)
+      : Colors.transparent;
 
   /// 强调边框颜色
   /// - 亮色模式：rgba(0,0,0,0.12)
   /// - 暗黑模式：主题色 30% 透明度
-  static Color borderStrong(BuildContext context) =>
-      isDark(context)
-          ? Theme.of(context).colorScheme.primary.withOpacity(0.3)
-          : Colors.black.withOpacity(0.12);
+  static Color borderStrong(BuildContext context) => isDark(context)
+      ? Theme.of(context).colorScheme.primary.withOpacity(0.3)
+      : Colors.black.withOpacity(0.12);
 
   /// 主题色边框（用于卡片等）
   /// - 亮色模式：transparent
   /// - 暗黑模式：主题色 30% 透明度
-  static Color borderThemed(BuildContext context) =>
-      isDark(context)
-          ? Theme.of(context).colorScheme.primary.withOpacity(0.3)
-          : Colors.transparent;
+  static Color borderThemed(BuildContext context) => isDark(context)
+      ? Theme.of(context).colorScheme.primary.withOpacity(0.3)
+      : Colors.transparent;
 
   // ========== 卡片边框 Token (Card Border) ==========
 
   /// 卡片外边框颜色
   /// - 亮色模式：transparent（使用阴影）
   /// - 暗黑模式：transparent（去掉边框）
-  static Color cardOuterBorderColor(BuildContext context) =>
-      Colors.transparent;
+  static Color cardOuterBorderColor(BuildContext context) => Colors.transparent;
 
   /// 卡片外边框宽度
   /// - 亮色模式：0
@@ -270,9 +257,7 @@ class BeeTokens {
   /// - 亮色模式：rgba(0,0,0,0.06)
   /// - 暗黑模式：transparent（去掉分割线）
   static Color cardInnerDividerColor(BuildContext context) =>
-      isDark(context)
-          ? Colors.transparent
-          : Colors.black.withOpacity(0.06);
+      isDark(context) ? Colors.transparent : Colors.black.withOpacity(0.06);
 
   /// 卡片内部分割线高度
   /// - 亮色模式：1
@@ -399,8 +384,9 @@ class BeeTokens {
   /// 离线/断开连接指示色
   /// - 亮色模式：#9CA3AF
   /// - 暗黑模式：rgba(255,255,255,0.38)
-  static Color statusOffline(BuildContext context) =>
-      isDark(context) ? Colors.white.withOpacity(0.38) : const Color(0xFF9CA3AF);
+  static Color statusOffline(BuildContext context) => isDark(context)
+      ? Colors.white.withOpacity(0.38)
+      : const Color(0xFF9CA3AF);
 
   /// 待处理/等待中指示色
   /// - 亮色模式：#F59E0B
@@ -429,18 +415,16 @@ class BeeTokens {
   /// 模态遮罩层颜色
   /// - 亮色模式：rgba(0,0,0,0.5)
   /// - 暗黑模式：rgba(0,0,0,0.7)
-  static Color overlay(BuildContext context) =>
-      isDark(context)
-          ? Colors.black.withOpacity(0.7)
-          : Colors.black.withOpacity(0.5);
+  static Color overlay(BuildContext context) => isDark(context)
+      ? Colors.black.withOpacity(0.7)
+      : Colors.black.withOpacity(0.5);
 
   /// 轻量遮罩层颜色（用于下拉刷新等）
   /// - 亮色模式：rgba(0,0,0,0.05)
   /// - 暗黑模式：rgba(255,255,255,0.05)
-  static Color overlayLight(BuildContext context) =>
-      isDark(context)
-          ? Colors.white.withOpacity(0.05)
-          : Colors.black.withOpacity(0.05);
+  static Color overlayLight(BuildContext context) => isDark(context)
+      ? Colors.white.withOpacity(0.05)
+      : Colors.black.withOpacity(0.05);
 
   // ========== 辅助方法 ==========
 
@@ -544,7 +528,9 @@ class BeeTextTokens {
             color: BeeTokens.textPrimary(ctx),
           ) ??
       TextStyle(
-          fontSize: 15, color: BeeTokens.textPrimary(ctx), fontWeight: FontWeight.w400);
+          fontSize: 15,
+          color: BeeTokens.textPrimary(ctx),
+          fontWeight: FontWeight.w400);
 
   // 强调标题：用于统计数字等需要比普通列表标题更醒目的场景
   static TextStyle strongTitle(BuildContext ctx) =>
@@ -554,7 +540,9 @@ class BeeTextTokens {
             fontWeight: FontWeight.w600,
           ) ??
       TextStyle(
-          fontSize: 15, color: BeeTokens.textPrimary(ctx), fontWeight: FontWeight.w600);
+          fontSize: 15,
+          color: BeeTokens.textPrimary(ctx),
+          fontWeight: FontWeight.w600);
 
   // 加粗标题：用于极强强调（如大额数字/主标题）
   static TextStyle boldTitle(BuildContext ctx) =>
@@ -564,7 +552,9 @@ class BeeTextTokens {
             fontWeight: FontWeight.w700,
           ) ??
       TextStyle(
-          fontSize: 18, color: BeeTokens.textPrimary(ctx), fontWeight: FontWeight.w700);
+          fontSize: 18,
+          color: BeeTokens.textPrimary(ctx),
+          fontWeight: FontWeight.w700);
 
   // 正文：用于一般性文字
   static TextStyle body(BuildContext ctx) =>
@@ -638,4 +628,3 @@ class BeeTypography {
     );
   }
 }
-

@@ -1,3 +1,4 @@
+import 'package:beecount/utils/account_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,7 +40,7 @@ class AccountDetailPage extends ConsumerWidget {
         children: [
           PrimaryHeader(
             title: account.name,
-            subtitle: _getTypeLabel(context, account.type),
+            subtitle: AccountUtils.getTypeLabel(context, account.type),
             showBack: true,
           ),
           Expanded(
@@ -201,25 +202,6 @@ class AccountDetailPage extends ConsumerWidget {
     );
   }
 
-  String _getTypeLabel(BuildContext context, String type) {
-    final l10n = AppLocalizations.of(context);
-    switch (type) {
-      case 'cash':
-        return l10n.accountTypeCash;
-      case 'bank_card':
-        return l10n.accountTypeBankCard;
-      case 'credit_card':
-        return l10n.accountTypeCreditCard;
-      case 'alipay':
-        return l10n.accountTypeAlipay;
-      case 'wechat':
-        return l10n.accountTypeWechat;
-      case 'other':
-        return l10n.accountTypeOther;
-      default:
-        return type;
-    }
-  }
 
   Future<void> _editTransaction(
       BuildContext context, WidgetRef ref, db.Transaction tx) async {

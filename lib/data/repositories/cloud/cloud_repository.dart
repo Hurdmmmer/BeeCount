@@ -55,7 +55,8 @@ class CloudRepository extends BaseRepository {
       _ledger.getCountsForLedger(ledgerId: ledgerId);
 
   @override
-  Future<({int dayCount, int txCount})> getCountsAll() => _ledger.getCountsAll();
+  Future<({int dayCount, int txCount})> getCountsAll() =>
+      _ledger.getCountsAll();
 
   @override
   Future<({double balance, int transactionCount})> getLedgerStats({
@@ -180,25 +181,29 @@ class CloudRepository extends BaseRepository {
           );
 
   /// 兼容旧方法名
-  Stream<List<({Transaction t, Category? category})>> transactionsWithCategoryInMonth({
+  Stream<List<({Transaction t, Category? category})>>
+      transactionsWithCategoryInMonth({
     required int ledgerId,
     required DateTime month,
   }) =>
-      watchTransactionsWithCategoryInMonth(ledgerId: ledgerId, month: month);
+          watchTransactionsWithCategoryInMonth(
+              ledgerId: ledgerId, month: month);
 
   /// 兼容旧方法名
-  Stream<List<({Transaction t, Category? category})>> transactionsWithCategoryInYear({
+  Stream<List<({Transaction t, Category? category})>>
+      transactionsWithCategoryInYear({
     required int ledgerId,
     required int year,
   }) =>
-      watchTransactionsWithCategoryInYear(ledgerId: ledgerId, year: year);
+          watchTransactionsWithCategoryInYear(ledgerId: ledgerId, year: year);
 
   /// 兼容旧方法名
   @override
-  Stream<List<({Transaction t, Category? category})>> transactionsWithCategoryAll({
+  Stream<List<({Transaction t, Category? category})>>
+      transactionsWithCategoryAll({
     required int ledgerId,
   }) =>
-      _transaction.transactionsWithCategoryAll(ledgerId: ledgerId);
+          _transaction.transactionsWithCategoryAll(ledgerId: ledgerId);
 
   @override
   Future<int> addTransaction({
@@ -251,8 +256,7 @@ class CloudRepository extends BaseRepository {
       );
 
   @override
-  Future<void> deleteTransaction(int id) =>
-      _transaction.deleteTransaction(id);
+  Future<void> deleteTransaction(int id) => _transaction.deleteTransaction(id);
 
   @override
   Future<Transaction?> getTransactionById(int id) =>
@@ -340,8 +344,7 @@ class CloudRepository extends BaseRepository {
       );
 
   @override
-  Future<void> deleteCategory(int id) =>
-      _category.deleteCategory(id);
+  Future<void> deleteCategory(int id) => _category.deleteCategory(id);
 
   @override
   Future<int> upsertCategory({
@@ -476,8 +479,7 @@ class CloudRepository extends BaseRepository {
 
   @override
   Stream<List<({Category category, int transactionCount})>>
-      watchCategoriesWithCount() =>
-          _category.watchCategoriesWithCount();
+      watchCategoriesWithCount() => _category.watchCategoriesWithCount();
 
   // Account Repository 方法
   @override
@@ -485,16 +487,13 @@ class CloudRepository extends BaseRepository {
       _account.watchAccountsForLedger(ledgerId);
 
   @override
-  Stream<List<Account>> watchAllAccounts() =>
-      _account.watchAllAccounts();
+  Stream<List<Account>> watchAllAccounts() => _account.watchAllAccounts();
 
   @override
-  Future<List<Account>> getAllAccounts() =>
-      _account.getAllAccounts();
+  Future<List<Account>> getAllAccounts() => _account.getAllAccounts();
 
   @override
-  Future<Account?> getAccount(int accountId) =>
-      _account.getAccount(accountId);
+  Future<Account?> getAccount(int accountId) => _account.getAccount(accountId);
 
   @override
   Future<List<Account>> getAvailableAccountsForLedger(int ledgerId) =>
@@ -541,8 +540,7 @@ class CloudRepository extends BaseRepository {
       );
 
   @override
-  Future<void> deleteAccount(int id) =>
-      _account.deleteAccount(id);
+  Future<void> deleteAccount(int id) => _account.deleteAccount(id);
 
   @override
   Future<double> getAccountBalance(int accountId) =>
@@ -579,13 +577,11 @@ class CloudRepository extends BaseRepository {
 
   @override
   Future<Map<int, ({double balance, double expense, double income})>>
-      getAllAccountStats() =>
-          _account.getAllAccountStats();
+      getAllAccountStats() => _account.getAllAccountStats();
 
   @override
   Future<({double totalBalance, double totalExpense, double totalIncome})>
-      getAllAccountsTotalStats() =>
-          _account.getAllAccountsTotalStats();
+      getAllAccountsTotalStats() => _account.getAllAccountsTotalStats();
 
   @override
   Future<Map<int, int>> getAccountUsageInLedgers(int accountId) =>
@@ -718,6 +714,37 @@ class CloudRepository extends BaseRepository {
       _statistics.yearlyTotals(
         ledgerId: ledgerId,
         year: year,
+      );
+
+  // ✨ 负债数据查询方法
+  @override
+  Future<List<({DateTime day, double total})>> debtTotalsByDay({
+    required int ledgerId,
+    required DateTime start,
+    required DateTime end,
+  }) =>
+      _statistics.debtTotalsByDay(
+        ledgerId: ledgerId,
+        start: start,
+        end: end,
+      );
+
+  @override
+  Future<List<({DateTime month, double total})>> debtTotalsByMonth({
+    required int ledgerId,
+    required int year,
+  }) =>
+      _statistics.debtTotalsByMonth(
+        ledgerId: ledgerId,
+        year: year,
+      );
+
+  @override
+  Future<List<({int year, double total})>> debtTotalsByYearSeries({
+    required int ledgerId,
+  }) =>
+      _statistics.debtTotalsByYearSeries(
+        ledgerId: ledgerId,
       );
 
   // ============================================
@@ -1050,7 +1077,8 @@ class CloudRepository extends BaseRepository {
   }
 
   @override
-  Future<Map<int, List<Tag>>> getTagsForTransactions(List<int> transactionIds) async {
+  Future<Map<int, List<Tag>>> getTagsForTransactions(
+      List<int> transactionIds) async {
     throw UnimplementedError('标签功能在云端模式下暂不可用');
   }
 
@@ -1070,7 +1098,8 @@ class CloudRepository extends BaseRepository {
   }
 
   @override
-  Future<({int count, double expense, double income})> getTagStats(int tagId) async {
+  Future<({int count, double expense, double income})> getTagStats(
+      int tagId) async {
     throw UnimplementedError('标签功能在云端模式下暂不可用');
   }
 
@@ -1114,12 +1143,14 @@ class CloudRepository extends BaseRepository {
   }
 
   @override
-  Future<bool> isTagNameDuplicate({required String name, int? excludeId}) async {
+  Future<bool> isTagNameDuplicate(
+      {required String name, int? excludeId}) async {
     throw UnimplementedError('标签功能在云端模式下暂不可用');
   }
 
   @override
-  Future<void> updateTagSortOrders(List<({int id, int sortOrder})> updates) async {
+  Future<void> updateTagSortOrders(
+      List<({int id, int sortOrder})> updates) async {
     throw UnimplementedError('标签功能在云端模式下暂不可用');
   }
 

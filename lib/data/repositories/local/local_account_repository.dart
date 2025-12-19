@@ -13,8 +13,7 @@ class LocalAccountRepository implements AccountRepository {
 
   @override
   Stream<List<Account>> watchAccountsForLedger(int ledgerId) {
-    return (db.select(db.accounts)
-          ..where((a) => a.ledgerId.equals(ledgerId)))
+    return (db.select(db.accounts)..where((a) => a.ledgerId.equals(ledgerId)))
         .watch();
   }
 
@@ -30,8 +29,7 @@ class LocalAccountRepository implements AccountRepository {
 
   @override
   Future<Account?> getAccount(int accountId) async {
-    return await (db.select(db.accounts)
-          ..where((a) => a.id.equals(accountId)))
+    return await (db.select(db.accounts)..where((a) => a.id.equals(accountId)))
         .getSingleOrNull();
   }
 
@@ -75,7 +73,8 @@ class LocalAccountRepository implements AccountRepository {
     String currency = 'CNY',
     double initialBalance = 0.0,
   }) async {
-    logger.info('AccountCreate', '📝 开始创建账户: name=$name, ledgerId=$ledgerId, type=$type, currency=$currency, initialBalance=$initialBalance');
+    logger.info('AccountCreate',
+        '📝 开始创建账户: name=$name, ledgerId=$ledgerId, type=$type, currency=$currency, initialBalance=$initialBalance');
 
     try {
       final companion = AccountsCompanion.insert(
@@ -112,7 +111,9 @@ class LocalAccountRepository implements AccountRepository {
         name: name != null ? d.Value(name) : const d.Value.absent(),
         type: type != null ? d.Value(type) : const d.Value.absent(),
         currency: currency != null ? d.Value(currency) : const d.Value.absent(),
-        initialBalance: initialBalance != null ? d.Value(initialBalance) : const d.Value.absent(),
+        initialBalance: initialBalance != null
+            ? d.Value(initialBalance)
+            : const d.Value.absent(),
       ),
     );
   }
@@ -149,7 +150,8 @@ class LocalAccountRepository implements AccountRepository {
 
     // 作为转入账户的转账
     final transfersIn = await (db.select(db.transactions)
-          ..where((t) => t.toAccountId.equals(accountId) & t.type.equals('transfer')))
+          ..where((t) =>
+              t.toAccountId.equals(accountId) & t.type.equals('transfer')))
         .get();
 
     for (final t in transfersIn) {
@@ -167,7 +169,8 @@ class LocalAccountRepository implements AccountRepository {
 
     // 获取所有交易
     final transactions = await (db.select(db.transactions)
-          ..where((t) => t.accountId.equals(accountId) | t.toAccountId.equals(accountId)))
+          ..where((t) =>
+              t.accountId.equals(accountId) | t.toAccountId.equals(accountId)))
         .get();
 
     double balance = account.initialBalance;
@@ -195,7 +198,8 @@ class LocalAccountRepository implements AccountRepository {
   Future<double> getAccountBalanceInLedger(int accountId, int ledgerId) async {
     final transactions = await (db.select(db.transactions)
           ..where((t) =>
-              (t.accountId.equals(accountId) | t.toAccountId.equals(accountId)) &
+              (t.accountId.equals(accountId) |
+                  t.toAccountId.equals(accountId)) &
               t.ledgerId.equals(ledgerId)))
         .get();
 
@@ -257,7 +261,8 @@ class LocalAccountRepository implements AccountRepository {
       return 0;
     }
 
-    return parseCount(mainCount.data['count']) + parseCount(toCount.data['count']);
+    return parseCount(mainCount.data['count']) +
+        parseCount(toCount.data['count']);
   }
 
   @override
@@ -298,7 +303,8 @@ class LocalAccountRepository implements AccountRepository {
 
     // 作为转入账户的转账
     final transfersIn = await (db.select(db.transactions)
-          ..where((t) => t.toAccountId.equals(accountId) & t.type.equals('transfer')))
+          ..where((t) =>
+              t.toAccountId.equals(accountId) & t.type.equals('transfer')))
         .get();
 
     for (final t in transfersIn) {
@@ -309,7 +315,8 @@ class LocalAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<({double balance, double expense, double income})> getAccountStats(int accountId) async {
+  Future<({double balance, double expense, double income})> getAccountStats(
+      int accountId) async {
     final balance = await getAccountBalance(accountId);
     final expense = await getAccountExpense(accountId);
     final income = await getAccountIncome(accountId);
@@ -317,10 +324,12 @@ class LocalAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<Map<int, ({double balance, double expense, double income})>> getAllAccountStats() async {
+  Future<Map<int, ({double balance, double expense, double income})>>
+      getAllAccountStats() async {
     final accounts = await db.select(db.accounts).get();
 
-    final Map<int, ({double balance, double expense, double income})> stats = {};
+    final Map<int, ({double balance, double expense, double income})> stats =
+        {};
     for (final account in accounts) {
       stats[account.id] = await getAccountStats(account.id);
     }
@@ -329,39 +338,81 @@ class LocalAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<({double totalBalance, double totalExpense, double totalIncome})> getAllAccountsTotalStats() async {
+  Future<({double totalBalance, double totalExpense, double totalIncome})>
+      getAllAccountsTotalStats() async {
+    // 1. 获取所有账户
     final accounts = await db.select(db.accounts).get();
 
-    // 总余额 = 所有账户余额之和（转账不影响总余额）
+    // 2. 计算总余额（转账不影响总余额，因为是内部资金流动）
     double totalBalance = 0.0;
     for (final account in accounts) {
       final balance = await getAccountBalance(account.id);
       totalBalance += balance;
     }
 
-    // 总收入/支出：直接从交易表查询，排除转账类型
+    // ========== 核心修改：将还贷等转账计入支出 ==========
+
+    // 3. 构建账户ID集合，用于过滤无效交易
     final accountIds = accounts.map((a) => a.id).toSet();
 
+    // 4. 构建账户类型映射表：accountId -> accountType
+    //    为什么需要？因为我们要判断"转账的目标账户是否为借贷账户"
+    //    如果直接在循环里每次都查询数据库，性能会很差
+    //    所以先一次性建立映射表，后续直接查表即可
+    final Map<int, String> accountTypeMap = {};
+    for (final account in accounts) {
+      accountTypeMap[account.id] =
+          account.type; // type 可能是: 'cash', 'bank_card', 'loan' 等
+    }
+
+    // 5. 查询所有交易记录（只要有主账户ID的）
     final allTxs = await (db.select(db.transactions)
           ..where((t) => t.accountId.isNotNull()))
         .get();
 
+    // 6. 遍历交易，统计收入和支出
     double totalIncome = 0.0;
     double totalExpense = 0.0;
 
     for (final t in allTxs) {
-      // 只统计属于已有账户的交易
+      // 只统计属于已有账户的交易（防止脏数据）
       if (t.accountId != null && accountIds.contains(t.accountId)) {
+        // 6.1 收入类型：直接累加
         if (t.type == 'income') {
           totalIncome += t.amount;
-        } else if (t.type == 'expense') {
+        }
+        // 6.2 支出类型：直接累加
+        else if (t.type == 'expense') {
           totalExpense += t.amount;
         }
-        // 转账类型不计入总收入/支出
+        // 6.3 转账类型：核心逻辑修改点
+        //     原逻辑：转账不计入收支（因为是内部资金流动）
+        //     新逻辑：如果转账的目标是"借贷账户"，视为支出
+        //     原因：还房贷、车贷等，本质上是消费支出，不是简单的账户间转账
+        else if (t.type == 'transfer') {
+          // 检查目标账户ID是否存在
+          if (t.toAccountId != null) {
+            final toAccountType = accountTypeMap[t.toAccountId];
+
+            // 如果目标账户是信用卡、借贷账户，计入支出
+            if (toAccountType == 'loan' || toAccountType == 'credit_card') {
+              totalExpense += t.amount;
+            }
+            // 如果目标账户是普通账户，不计入支出（内部转账）
+          } else {
+            // ← 新增：如果目标账户为空（转账到其他人/消费），计入支出
+            totalExpense += t.amount;
+          }
+        }
       }
     }
 
-    return (totalBalance: totalBalance, totalExpense: totalExpense, totalIncome: totalIncome);
+    // 7. 返回统计结果
+    return (
+      totalBalance: totalBalance,
+      totalExpense: totalExpense,
+      totalIncome: totalIncome
+    );
   }
 
   @override
@@ -441,7 +492,8 @@ class LocalAccountRepository implements AccountRepository {
   @override
   Stream<List<Transaction>> watchAccountTransactions(int accountId) {
     return (db.select(db.transactions)
-          ..where((t) => t.accountId.equals(accountId) | t.toAccountId.equals(accountId))
+          ..where((t) =>
+              t.accountId.equals(accountId) | t.toAccountId.equals(accountId))
           ..orderBy([
             (t) => d.OrderingTerm(
                 expression: t.happenedAt, mode: d.OrderingMode.desc)

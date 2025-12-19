@@ -17,9 +17,9 @@ final databaseProvider = Provider<BeeDatabase>((ref) {
   return db;
 });
 
-// 仓储Provider - 根据 AppMode 自动切换实现
-// 返回 BaseRepository 类型，确保类型安全
-// LocalRepository (本地模式) 和 CloudRepository (云端模式) 都继承 BaseRepository
+/// 仓储Provider - 根据 AppMode 自动切换实现
+/// 返回 BaseRepository 类型，确保类型安全
+/// LocalRepository (本地模式) 和 CloudRepository (云端模式) 都继承 BaseRepository
 final repositoryProvider = Provider<BaseRepository>((ref) {
   final mode = ref.watch(appModeProvider);
   final db = ref.watch(databaseProvider);

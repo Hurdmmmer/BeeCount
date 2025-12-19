@@ -2,7 +2,8 @@
 /// 定义统计相关的所有数据操作
 abstract class StatisticsRepository {
   /// 按分类统计（指定时间范围和类型）
-  Future<List<({int? id, String name, String? icon, double total})>> totalsByCategory({
+  Future<List<({int? id, String name, String? icon, double total})>>
+      totalsByCategory({
     required int ledgerId,
     required String type,
     required DateTime start,
@@ -10,8 +11,16 @@ abstract class StatisticsRepository {
   });
 
   /// 按分类统计（支持二级分类展开）
-  Future<List<({int? id, String name, String? icon, int? parentId, int level, double total})>>
-      totalsByCategoryWithHierarchy({
+  Future<
+      List<
+          ({
+            int? id,
+            String name,
+            String? icon,
+            int? parentId,
+            int level,
+            double total
+          })>> totalsByCategoryWithHierarchy({
     required int ledgerId,
     required String type,
     required DateTime start,
@@ -56,5 +65,24 @@ abstract class StatisticsRepository {
   Future<(double income, double expense)> yearlyTotals({
     required int ledgerId,
     required int year,
+  });
+
+  /// 按天统计负债总额（月视角）
+  /// 负债总额 = 信用卡账户余额绝对值 + 负债账户余额绝对值
+  Future<List<({DateTime day, double total})>> debtTotalsByDay({
+    required int ledgerId,
+    required DateTime start,
+    required DateTime end,
+  });
+
+  /// 按月统计负债总额（年视角）
+  Future<List<({DateTime month, double total})>> debtTotalsByMonth({
+    required int ledgerId,
+    required int year,
+  });
+
+  /// 按年统计负债总额（全部视角）
+  Future<List<({int year, double total})>> debtTotalsByYearSeries({
+    required int ledgerId,
   });
 }

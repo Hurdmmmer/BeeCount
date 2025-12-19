@@ -1,3 +1,4 @@
+import 'package:beecount/utils/account_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers.dart';
@@ -42,6 +43,7 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
     'credit_card',
     'alipay',
     'wechat',
+    'loan',
     'other',
   ];
 
@@ -49,10 +51,25 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.account?.name ?? '');
+
+    // ✅ 初始余额显示逻辑
+    // - 普通账户：直接显示余额
+    // - 信用卡/借贷账户：余额是负数（负债），显示时转为正数（欠款金额）
+    double? initialBalanceToDisplay = widget.account?.initialBalance;
+    if (initialBalanceToDisplay != null &&
+        initialBalanceToDisplay != 0.0 &&
+        widget.account != null) {
+      final accountType = widget.account!.type;
+      // 如果是信用卡或借贷账户且余额为负（欠款），显示为正数
+      if ((accountType == 'loan' || accountType == 'credit_card') &&
+          initialBalanceToDisplay < 0) {
+        initialBalanceToDisplay = -initialBalanceToDisplay;
+      }
+    }
+
     _initialBalanceController = TextEditingController(
-      text: widget.account?.initialBalance != null &&
-              widget.account!.initialBalance != 0.0
-          ? widget.account!.initialBalance.toStringAsFixed(2)
+      text: initialBalanceToDisplay != null && initialBalanceToDisplay != 0.0
+          ? initialBalanceToDisplay.toStringAsFixed(2)
           : '',
     );
     _selectedType = widget.account?.type ?? 'cash';
@@ -95,45 +112,6 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
             ? AppLocalizations.of(context).accountNameDuplicate
             : null;
       });
-    }
-  }
-
-  IconData _getIconForType(String type) {
-    switch (type) {
-      case 'cash':
-        return Icons.payments_outlined;
-      case 'bank_card':
-        return Icons.credit_card;
-      case 'credit_card':
-        return Icons.credit_score;
-      case 'alipay':
-        return Icons.currency_yuan; // 使用￥符号代表支付宝
-      case 'wechat':
-        return Icons.chat; // 使用聊天图标代表微信
-      case 'other':
-        return Icons.account_balance_outlined;
-      default:
-        return Icons.account_balance_wallet_outlined;
-    }
-  }
-
-  String _getTypeLabel(BuildContext context, String type) {
-    final l10n = AppLocalizations.of(context);
-    switch (type) {
-      case 'cash':
-        return l10n.accountTypeCash;
-      case 'bank_card':
-        return l10n.accountTypeBankCard;
-      case 'credit_card':
-        return l10n.accountTypeCreditCard;
-      case 'alipay':
-        return l10n.accountTypeAlipay;
-      case 'wechat':
-        return l10n.accountTypeWechat;
-      case 'other':
-        return l10n.accountTypeOther;
-      default:
-        return type;
     }
   }
 
@@ -199,7 +177,9 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
                               ),
                               focusedBorder: UnderlineInputBorder(
                                 borderSide: BorderSide(
-                                  color: _isNameDuplicate ? Colors.red : primaryColor,
+                                  color: _isNameDuplicate
+                                      ? Colors.red
+                                      : primaryColor,
                                   width: 2,
                                 ),
                               ),
@@ -243,9 +223,10 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
                           ),
                           SizedBox(height: 16.0.scaled(context, ref)),
                           GridView.count(
-                            crossAxisCount: 3,
+                            crossAxisCount: 4,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
+                            padding: EdgeInsets.zero,
                             mainAxisSpacing: 12.0.scaled(context, ref),
                             crossAxisSpacing: 12.0.scaled(context, ref),
                             childAspectRatio: 1.2,
@@ -253,11 +234,15 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
                               final isSelected = _selectedType == type;
                               return _AccountTypeCard(
                                 type: type,
-                                icon: _getIconForType(type),
-                                label: _getTypeLabel(context, type),
+                                icon: AccountUtils.getIconForType(type),
+                                label: AccountUtils.getTypeLabel(context, type),
                                 isSelected: isSelected,
                                 primaryColor: primaryColor,
-                                onTap: () {
+                                onTap: () async {
+                                  final canModify = await _canModifyProperty(
+                                      l10n.accountTypeLocked);
+                                  if (!canModify) return;
+
                                   setState(() {
                                     _selectedType = type;
                                   });
@@ -282,22 +267,13 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () async {
                         // 检查是否有交易记录
-                        if (isEditing) {
-                          final repo = ref.read(repositoryProvider);
-                          final hasTransactions = await repo.hasTransactions(widget.account!.id);
-                          if (hasTransactions) {
-                            if (!mounted) return;
-                            await AppDialog.info(
-                              context,
-                              title: l10n.commonNotice,
-                              message: l10n.accountCurrencyLocked,
-                            );
-                            return;
-                          }
-                        }
+                        final canModify = await _canModifyProperty(
+                            l10n.accountCurrencyLocked);
+                        if (!canModify) return;
 
                         if (!mounted) return;
-                        final picked = await _showCurrencyPicker(context, initial: _selectedCurrency);
+                        final picked = await _showCurrencyPicker(context,
+                            initial: _selectedCurrency);
                         if (picked != null) {
                           setState(() => _selectedCurrency = picked);
                         }
@@ -357,7 +333,7 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
                               if (value != null && value.trim().isNotEmpty) {
                                 final parsed = double.tryParse(value.trim());
                                 if (parsed == null) {
-                                  return '请输入有效的金额';
+                                  return AppLocalizations.of(context).accountInitialBalanceInvalid;
                                 }
                               }
                               return null;
@@ -415,8 +391,8 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
                           foregroundColor: Colors.red,
                           side: const BorderSide(color: Colors.red, width: 1.5),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                8.0.scaled(context, ref)),
+                            borderRadius:
+                                BorderRadius.circular(8.0.scaled(context, ref)),
                           ),
                         ),
                         child: Text(
@@ -438,6 +414,31 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
     );
   }
 
+  /// 检查账户是否可以修改指定属性
+  ///
+  /// 如果账户已有交易记录，则不允许修改币种和账户类型
+  /// @param propertyName 属性显示名称（用于错误提示）
+  /// @param errorMessage 错误提示信息
+  /// @return true 表示可以修改，false 表示不可修改
+  Future<bool> _canModifyProperty(String errorMessage) async {
+    if (!isEditing) return true; // 新建账户，无限制
+
+    final repo = ref.read(repositoryProvider);
+    final hasTransactions = await repo.hasTransactions(widget.account!.id);
+
+    if (hasTransactions) {
+      if (!mounted) return false;
+      await AppDialog.info(
+        context,
+        title: AppLocalizations.of(context).commonNotice,
+        message: errorMessage,
+      );
+      return false;
+    }
+
+    return true;
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -447,15 +448,24 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
       final repo = ref.read(repositoryProvider);
       final name = _nameController.text.trim();
       final initialBalanceText = _initialBalanceController.text.trim();
-      final initialBalance =
+      double initialBalance =
           initialBalanceText.isEmpty ? 0.0 : double.parse(initialBalanceText);
+
+      // ✅ 重要：信用卡和借贷账户的初始余额应该是负数（表示欠款）
+      // 用户输入的是欠款金额（正数），系统自动转换为负数存储
+      // 例如：用户输入 5000（欠款），存储为 -5000（负债）
+      if ((_selectedType == 'loan' || _selectedType == 'credit_card') &&
+          initialBalance > 0) {
+        initialBalance = -initialBalance;
+      }
 
       if (isEditing) {
         // 检查币种是否变化
         String? currencyToUpdate;
         if (_selectedCurrency != widget.account!.currency) {
           // 币种变化了，需要再次检查是否有交易
-          final hasTransactions = await repo.hasTransactions(widget.account!.id);
+          final hasTransactions =
+              await repo.hasTransactions(widget.account!.id);
           if (hasTransactions) {
             if (mounted) {
               setState(() => _saving = false);
@@ -581,7 +591,8 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
   }
 
   /// 显示币种选择器（复用账本页面的实现）
-  Future<String?> _showCurrencyPicker(BuildContext context, {String? initial}) async {
+  Future<String?> _showCurrencyPicker(BuildContext context,
+      {String? initial}) async {
     return showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -684,8 +695,9 @@ class _AccountTypeCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(8.0.scaled(context, ref)),
       child: Container(
         decoration: BoxDecoration(
-          color:
-              isSelected ? primaryColor.withValues(alpha: 0.12) : BeeTokens.surfaceElevated(context),
+          color: isSelected
+              ? primaryColor.withValues(alpha: 0.12)
+              : BeeTokens.surfaceElevated(context),
           border: Border.all(
             color: isSelected ? primaryColor : BeeTokens.border(context),
             width: isSelected ? 2 : 1,
@@ -697,7 +709,8 @@ class _AccountTypeCard extends ConsumerWidget {
           children: [
             Icon(
               icon,
-              color: isSelected ? primaryColor : BeeTokens.textSecondary(context),
+              color:
+                  isSelected ? primaryColor : BeeTokens.textSecondary(context),
               size: 28.0.scaled(context, ref),
             ),
             SizedBox(height: 8.0.scaled(context, ref)),
@@ -706,7 +719,9 @@ class _AccountTypeCard extends ConsumerWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                color: isSelected ? primaryColor : BeeTokens.textSecondary(context),
+                color: isSelected
+                    ? primaryColor
+                    : BeeTokens.textSecondary(context),
               ),
               textAlign: TextAlign.center,
             ),

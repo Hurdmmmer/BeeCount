@@ -245,6 +245,11 @@ class LocalTransactionRepository implements TransactionRepository {
   }) =>
           watchTransactionsWithCategoryAll(ledgerId: ledgerId);
 
+  /// 计算指定类型在指定时间范围内的交易数量
+  /// @param ledgerId 会计账本ID
+  /// @param type 交易类型
+  /// @param start 开始时间
+  /// @param end 结束时间
   @override
   Future<int> countByTypeInRange({
     required int ledgerId,
@@ -252,21 +257,50 @@ class LocalTransactionRepository implements TransactionRepository {
     required DateTime start,
     required DateTime end,
   }) async {
-    final row = await db.customSelect(
-      'SELECT COUNT(*) AS c FROM transactions WHERE ledger_id = ?1 AND type = ?2 AND happened_at >= ?3 AND happened_at < ?4',
-      variables: [
-        d.Variable<int>(ledgerId),
-        d.Variable<String>(type),
-        d.Variable<DateTime>(start),
-        d.Variable<DateTime>(end),
-      ],
-      readsFrom: {db.transactions},
-    ).getSingle();
-    final v = row.data['c'];
-    if (v is int) return v;
-    if (v is BigInt) return v.toInt();
-    if (v is num) return v.toInt();
-    return 0;
+    // ✅ 支出类型需要包含转账到借贷/信用卡账户
+    if (type == 'expense') {
+      final row = await db.customSelect(
+        '''
+        SELECT COUNT(*) AS c FROM transactions t
+        LEFT JOIN accounts a ON t.to_account_id = a.id
+        WHERE t.ledger_id = ?1 
+          AND t.happened_at >= ?2 
+          AND t.happened_at < ?3
+          AND (
+            t.type = 'expense' 
+            OR (t.type = 'transfer' AND a.type IN ('loan', 'credit_card'))
+          )
+        ''',
+        variables: [
+          d.Variable<int>(ledgerId),
+          d.Variable<DateTime>(start),
+          d.Variable<DateTime>(end),
+        ],
+        readsFrom: {db.transactions, db.accounts},
+      ).getSingle();
+      final v = row.data['c'];
+      if (v is int) return v;
+      if (v is BigInt) return v.toInt();
+      if (v is num) return v.toInt();
+      return 0;
+    } else {
+      // 其他类型（收入等）正常查询
+      final row = await db.customSelect(
+        'SELECT COUNT(*) AS c FROM transactions WHERE ledger_id = ?1 AND type = ?2 AND happened_at >= ?3 AND happened_at < ?4',
+        variables: [
+          d.Variable<int>(ledgerId),
+          d.Variable<String>(type),
+          d.Variable<DateTime>(start),
+          d.Variable<DateTime>(end),
+        ],
+        readsFrom: {db.transactions},
+      ).getSingle();
+      final v = row.data['c'];
+      if (v is int) return v;
+      if (v is BigInt) return v.toInt();
+      if (v is num) return v.toInt();
+      return 0;
+    }
   }
 
   @override
@@ -334,8 +368,8 @@ class LocalTransactionRepository implements TransactionRepository {
     return await (db.select(db.transactions)
           ..where((t) => t.ledgerId.equals(ledgerId))
           ..orderBy([
-            (t) =>
-                d.OrderingTerm(expression: t.happenedAt, mode: d.OrderingMode.desc)
+            (t) => d.OrderingTerm(
+                expression: t.happenedAt, mode: d.OrderingMode.desc)
           ]))
         .get();
   }
@@ -352,8 +386,8 @@ class LocalTransactionRepository implements TransactionRepository {
               t.happenedAt.isBiggerOrEqualValue(start) &
               t.happenedAt.isSmallerThanValue(end))
           ..orderBy([
-            (t) =>
-                d.OrderingTerm(expression: t.happenedAt, mode: d.OrderingMode.desc)
+            (t) => d.OrderingTerm(
+                expression: t.happenedAt, mode: d.OrderingMode.desc)
           ]))
         .get();
   }
@@ -379,8 +413,8 @@ class LocalTransactionRepository implements TransactionRepository {
     return await (db.select(db.transactions)
           ..where((t) => t.ledgerId.equals(ledgerId))
           ..orderBy([
-            (t) =>
-                d.OrderingTerm(expression: t.happenedAt, mode: d.OrderingMode.asc)
+            (t) => d.OrderingTerm(
+                expression: t.happenedAt, mode: d.OrderingMode.asc)
           ])
           ..limit(1))
         .getSingleOrNull();
@@ -391,8 +425,8 @@ class LocalTransactionRepository implements TransactionRepository {
     return await (db.select(db.transactions)
           ..where((t) => t.ledgerId.equals(ledgerId))
           ..orderBy([
-            (t) =>
-                d.OrderingTerm(expression: t.happenedAt, mode: d.OrderingMode.desc)
+            (t) => d.OrderingTerm(
+                expression: t.happenedAt, mode: d.OrderingMode.desc)
           ])
           ..limit(1))
         .getSingleOrNull();

@@ -5,7 +5,7 @@ import '../../styles/tokens.dart';
 class CapsuleOption<T> {
   final T value;
   final String label;
-  final VoidCallback? onTap; // 点击箭头的回调
+  final VoidCallback? onTap;
   final bool showArrow;
 
   const CapsuleOption({
@@ -16,7 +16,7 @@ class CapsuleOption<T> {
   });
 }
 
-/// 通用胶囊切换器组件
+/// 通用胶囊切换器组件（✅ 完美对齐 + 流畅滑动）
 class CapsuleSwitcher<T> extends StatelessWidget {
   final T selectedValue;
   final List<CapsuleOption<T>> options;
@@ -45,68 +45,103 @@ class CapsuleSwitcher<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = BeeTokens.isDark(context);
     final bg = backgroundColor ?? BeeTokens.surfaceCapsule(context);
-    final selectedBg = selectedBackgroundColor ?? (isDark ? BeeTokens.primary(context) : Colors.black);
+    final selectedBg = selectedBackgroundColor ??
+        (isDark ? BeeTokens.primary(context) : Colors.black);
     final selectedFg = selectedTextColor ?? Colors.white;
     final unselectedFg = unselectedTextColor ?? BeeTokens.textPrimary(context);
+
     final radius = borderRadius ?? BorderRadius.circular(20);
 
-    Widget buildSegment(CapsuleOption<T> option) {
-      final selected = selectedValue == option.value;
-      return Expanded(
-        child: GestureDetector(
-          onTap: () => onChanged(option.value),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            height: height - 6, // 减去padding
-            decoration: BoxDecoration(
-              color: selected ? selectedBg : Colors.transparent,
-              borderRadius: BorderRadius.circular((height - 6) / 2),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                Text(
-                  option.label,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: selected ? selectedFg : unselectedFg,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-                if (option.showArrow && option.onTap != null) ...[
-                  const SizedBox(width: 4),
-                  InkWell(
-                    onTap: option.onTap,
-                    borderRadius: BorderRadius.circular(12),
-                    child: Icon(
-                      Icons.arrow_drop_down,
-                      size: 18,
-                      color: selected ? selectedFg : unselectedFg,
-                    ),
-                  ),
-                ]
-              ],
-            ),
-          ),
-        ),
-      );
-    }
+    final selectedIndex = options.indexWhere((o) => o.value == selectedValue);
+    if (selectedIndex == -1) return const SizedBox.shrink();
 
-    return Container(
-      height: height,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: radius,
-      ),
-      child: Row(
-        children: options
-            .map((option) => buildSegment(option))
-            .expand((widget) => [widget, const SizedBox(width: 4)])
-            .take(options.length * 2 - 1) // 移除最后一个SizedBox
-            .toList(),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const padding = 3.0;
+
+        // ✅ 关键：完全匹配 Row + Expanded 的布局逻辑（无间距）
+        final availableWidth = constraints.maxWidth - padding * 2;
+        final itemWidth = availableWidth / options.length;
+
+        // 滑块位置：基于均分宽度 + 比例偏移（解决 Row 内部布局的微小偏差）
+        // 使用负比例让滑块稍微向左，适配不同屏幕尺寸
+        final sliderLeft =
+            padding + selectedIndex * itemWidth + itemWidth * -0.03;
+
+        return Container(
+          height: height,
+          padding: const EdgeInsets.all(padding),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: radius,
+          ),
+          child: Stack(
+            children: [
+              // ✅ 滑块层：使用 AnimatedPositioned 实现跨按钮滑动
+              AnimatedPositioned(
+                left: sliderLeft,
+                top: 0,
+                bottom: 0,
+                width: itemWidth,
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: selectedBg,
+                    borderRadius: BorderRadius.circular((height - 6) / 2),
+                  ),
+                ),
+              ),
+
+              // ✅ 文字层：保持原来的 Row + Expanded（无间距）
+              Row(
+                children: options.map((option) {
+                  final selected = selectedValue == option.value;
+
+                  return Expanded(
+                    child: GestureDetector(
+                      onTap: () => onChanged(option.value),
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        color: Colors.transparent,
+                        alignment: Alignment.center,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              option.label,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                    color: selected ? selectedFg : unselectedFg,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                            if (option.showArrow && option.onTap != null) ...[
+                              const SizedBox(width: 4),
+                              InkWell(
+                                onTap: option.onTap,
+                                borderRadius: BorderRadius.circular(12),
+                                child: Icon(
+                                  Icons.arrow_drop_down,
+                                  size: 18,
+                                  color: selected ? selectedFg : unselectedFg,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(), // ✅ 关键：不插入 SizedBox 间距
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

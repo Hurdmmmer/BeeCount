@@ -146,8 +146,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     final ledgerId = ref.watch(currentLedgerIdProvider);
     final month = ref.watch(selectedMonthProvider);
     final hide = ref.watch(hideAmountsProvider);
-    final aiEnabledAsync = ref.watch(aiAssistantEnabledProvider);
-    final aiEnabled = aiEnabledAsync.asData?.value ?? true; // 默认开启
+    // final aiEnabledAsync = ref.watch(aiAssistantEnabledProvider);
+    final aiEnabled = false; //aiEnabledAsync.asData?.value ?? false; // 默认关闭
 
     // 检测账本切换，强制刷新 StreamBuilder
     if (_lastLedgerId != null && _lastLedgerId != ledgerId) {
@@ -290,7 +290,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                                             .textTheme
                                             .bodyMedium
                                             ?.color
-                                            ?.withOpacity(0.6), // ⭐ 自适应次要文字颜色
+                                            ?.withValues(
+                                                alpha: 0.6), // ⭐ 自适应次要文字颜色
                                         fontSize: 13,
                                         fontWeight: FontWeight.w500)),
                             const SizedBox(height: 2),
@@ -332,7 +333,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                                             .textTheme
                                             .bodyMedium
                                             ?.color
-                                            ?.withOpacity(0.6), // ⭐ 自适应次要颜色
+                                            ?.withValues(
+                                                alpha: 0.6), // ⭐ 自适应次要颜色
                                       ),
                               ],
                             ),
@@ -402,10 +404,11 @@ class _HeaderCenterSummary extends ConsumerWidget {
 
     Widget item(String title, double value) => Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center, // 改为居中
           children: [
             Text(title,
-                textAlign: TextAlign.left, style: BeeTextTokens.label(context)),
+                textAlign: TextAlign.center,
+                style: BeeTextTokens.label(context)), // 改为居中
             const SizedBox(height: 2),
             AmountText(
               value: value,

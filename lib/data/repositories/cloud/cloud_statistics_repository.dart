@@ -43,7 +43,8 @@ class CloudStatisticsRepository implements StatisticsRepository {
       final categoryId = tx['category_id'] as int?;
       if (categoryId != null) {
         final amount = (tx['amount'] as num).toDouble();
-        categoryTotals[categoryId] = (categoryTotals[categoryId] ?? 0.0) + amount;
+        categoryTotals[categoryId] =
+            (categoryTotals[categoryId] ?? 0.0) + amount;
       }
     }
 
@@ -139,7 +140,8 @@ class CloudStatisticsRepository implements StatisticsRepository {
 
     // 统计每个分类的总额
     final categoryTotals = <int?, double>{};
-    final categoryInfo = <int?, ({String name, String? icon, int? parentId, int level})>{};
+    final categoryInfo =
+        <int?, ({String name, String? icon, int? parentId, int level})>{};
 
     for (final transaction in transactions) {
       final categoryId = transaction['category_id'] as int?;
@@ -391,5 +393,30 @@ class CloudStatisticsRepository implements StatisticsRepository {
     final end = DateTime(year + 1, 1, 1);
 
     return totalsInRange(ledgerId: ledgerId, start: start, end: end);
+  }
+
+  // TODO: 实现云端负债数据查询
+  @override
+  Future<List<({DateTime day, double total})>> debtTotalsByDay({
+    required int ledgerId,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    throw UnimplementedError('Cloud debt queries not yet implemented');
+  }
+
+  @override
+  Future<List<({DateTime month, double total})>> debtTotalsByMonth({
+    required int ledgerId,
+    required int year,
+  }) async {
+    throw UnimplementedError('Cloud debt queries not yet implemented');
+  }
+
+  @override
+  Future<List<({int year, double total})>> debtTotalsByYearSeries({
+    required int ledgerId,
+  }) async {
+    throw UnimplementedError('Cloud debt queries not yet implemented');
   }
 }

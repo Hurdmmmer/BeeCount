@@ -41,14 +41,16 @@ class CategoryRankRow extends ConsumerStatefulWidget {
 
 class _CategoryRankRowState extends ConsumerState<CategoryRankRow> {
   bool _expanded = false;
-  List<({int id, String name, String icon, double total, double percent})>? _subCategories;
+  List<({int id, String name, String icon, double total, double percent})>?
+      _subCategories;
   bool _hasCheckedSubCategories = false;
 
   @override
   void didUpdateWidget(CategoryRankRow oldWidget) {
     super.didUpdateWidget(oldWidget);
     // 当一级分类的金额或占比发生变化时，重置二级分类缓存
-    if (oldWidget.value != widget.value || oldWidget.percent != widget.percent) {
+    if (oldWidget.value != widget.value ||
+        oldWidget.percent != widget.percent) {
       _hasCheckedSubCategories = false;
       _subCategories = null;
       // 如果当前是展开状态，重新加载数据
@@ -89,7 +91,8 @@ class _CategoryRankRowState extends ConsumerState<CategoryRankRow> {
     double totalAmount = widget.value; // 一级分类总金额作为基准
 
     // 计算每个二级分类的统计数据
-    final subCatData = <({int id, String name, String icon, double total, double percent})>[];
+    final subCatData =
+        <({int id, String name, String icon, double total, double percent})>[];
 
     for (final subCat in subCats) {
       // 获取该二级分类在指定时间范围内的交易总额
@@ -98,7 +101,8 @@ class _CategoryRankRowState extends ConsumerState<CategoryRankRow> {
       // 筛选时间范围并计算总额
       double total = 0.0;
       for (final tx in transactions) {
-        if (tx.happenedAt.isAfter(widget.start.subtract(const Duration(seconds: 1))) &&
+        if (tx.happenedAt
+                .isAfter(widget.start.subtract(const Duration(seconds: 1))) &&
             tx.happenedAt.isBefore(widget.end.add(const Duration(days: 1))) &&
             tx.ledgerId == ledgerId) {
           total += tx.amount;
@@ -149,7 +153,8 @@ class _CategoryRankRowState extends ConsumerState<CategoryRankRow> {
     );
   }
 
-  String _currentPeriodLabel(String scope, DateTime selMonth, BuildContext context) {
+  String _currentPeriodLabel(
+      String scope, DateTime selMonth, BuildContext context) {
     switch (scope) {
       case 'year':
         return '${selMonth.year}';
@@ -186,9 +191,8 @@ class _CategoryRankRowState extends ConsumerState<CategoryRankRow> {
     required bool isTopLevel,
   }) {
     return InkWell(
-      onTap: isTopLevel
-          ? _handleTopLevelTap
-          : () => _handleTap(categoryId, name),
+      onTap:
+          isTopLevel ? _handleTopLevelTap : () => _handleTap(categoryId, name),
       splashColor: isTopLevel ? Colors.transparent : null, // 一级分类无水波纹
       highlightColor: isTopLevel ? Colors.transparent : null, // 一级分类无高亮
       child: Padding(
@@ -205,7 +209,10 @@ class _CategoryRankRowState extends ConsumerState<CategoryRankRow> {
               height: isTopLevel ? 44 : 38,
               decoration: BoxDecoration(
                 color: isTopLevel
-                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.12)
+                    ? Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.12)
                     : widget.color.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
@@ -227,9 +234,10 @@ class _CategoryRankRowState extends ConsumerState<CategoryRankRow> {
                           CategoryUtils.getDisplayName(name, context),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontSize: isTopLevel ? 14 : 13,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    fontSize: isTopLevel ? 14 : 13,
+                                  ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -246,10 +254,11 @@ class _CategoryRankRowState extends ConsumerState<CategoryRankRow> {
                     children: [
                       Text(
                         '${(percent * 100).toStringAsFixed(1)}%',
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: BeeTokens.textTertiary(context),
-                          fontSize: isTopLevel ? 12 : 11,
-                        ),
+                        style:
+                            Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: BeeTokens.textTertiary(context),
+                                  fontSize: isTopLevel ? 12 : 11,
+                                ),
                       ),
                     ],
                   ),

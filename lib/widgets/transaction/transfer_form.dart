@@ -1,6 +1,10 @@
+import 'package:beecount/utils/account_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:drift/drift.dart' as drift show Value;
+
+import '../../utils/category_utils.dart';
+import '../category_icon.dart';
+import '../../pages/category/category_manage_page.dart';
 
 import '../../data/db.dart';
 import '../../providers.dart';
@@ -37,6 +41,8 @@ class TransferForm extends ConsumerStatefulWidget {
   /// 初始标签ID列表（可选）
   final List<int>? initialTagIds;
 
+  final int? initialCategoryId;
+
   const TransferForm({
     super.key,
     required this.onTransferComplete,
@@ -47,6 +53,7 @@ class TransferForm extends ConsumerStatefulWidget {
     this.initialNote,
     this.initialDate,
     this.initialTagIds,
+    this.initialCategoryId,
   });
 
   @override
@@ -57,6 +64,10 @@ class _TransferFormState extends ConsumerState<TransferForm> {
   int? _fromAccountId;
   int? _toAccountId;
   bool _autoOpened = false;
+  // 初始分类ID
+  int? _categoryId;
+  int _selectedTargetTab = 0; // 新增：0=转入账户，1=其他人/消费
+  int? _savedToAccountId; // 用于保存toAccountId
 
   @override
   void initState() {
@@ -64,11 +75,15 @@ class _TransferFormState extends ConsumerState<TransferForm> {
     // 初始化账户ID（用于编辑模式）
     _fromAccountId = widget.initialFromAccountId;
     _toAccountId = widget.initialToAccountId;
+    _categoryId = widget.initialCategoryId;
 
     // 如果是编辑模式且两个账户都已选择，自动打开金额编辑弹窗
-    if (widget.editingTransactionId != null &&
-        _fromAccountId != null &&
-        _toAccountId != null) {
+    if (widget.editingTransactionId != null && _fromAccountId != null) {
+      // 如果toAccountId为null，需要设置tab为1（其他/消费）
+      if (_toAccountId == null) {
+        _selectedTargetTab = 1;
+      }
+
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (mounted && !_autoOpened) {
           _autoOpened = true;
@@ -80,7 +95,11 @@ class _TransferFormState extends ConsumerState<TransferForm> {
 
   // 检查两个账户是否是相同币种
   Future<bool> _checkSameCurrency() async {
-    if (_fromAccountId == null || _toAccountId == null) return false;
+    // 转出账户必须存在
+    if (_fromAccountId == null) return false;
+
+    // 如果没有转入账户（转给其他人/消费），跳过币种检查
+    if (_toAccountId == null) return true;
 
     final repo = ref.read(repositoryProvider);
     final fromAccount = await repo.getAccount(_fromAccountId!);
@@ -89,7 +108,7 @@ class _TransferFormState extends ConsumerState<TransferForm> {
     return fromAccount?.currency == toAccount?.currency;
   }
 
-  // 当两个账户都选择后，自动弹出金额输入弹窗
+  /// 当两个账户都选择后，自动弹出金额输入弹窗
   Future<void> _openAmountSheet() async {
     final l10n = AppLocalizations.of(context);
 
@@ -129,7 +148,7 @@ class _TransferFormState extends ConsumerState<TransferForm> {
                 id: widget.editingTransactionId!,
                 type: 'transfer',
                 amount: result.amount,
-                categoryId: null, // 转账清空分类
+                categoryId: _categoryId, // 转账清空分类
                 note: result.note,
                 happenedAt: result.date,
                 accountId: _fromAccountId,
@@ -149,12 +168,14 @@ class _TransferFormState extends ConsumerState<TransferForm> {
                 ref.read(tagListRefreshProvider.notifier).state++;
               } else {
                 // 编辑模式：如果没有选择标签，清除原有标签
-                await repo.removeAllTagsFromTransaction(widget.editingTransactionId!);
+                await repo
+                    .removeAllTagsFromTransaction(widget.editingTransactionId!);
                 ref.read(tagListRefreshProvider.notifier).state++;
               }
 
               // 统一处理：自动/手动同步与状态刷新
-              await handleLocalChange(ref, ledgerId: ledgerId, background: true);
+              await handleLocalChange(ref,
+                  ledgerId: ledgerId, background: true);
               // 刷新统计
               ref.invalidate(countsForLedgerProvider(ledgerId));
               ref.read(statsRefreshProvider.notifier).state++;
@@ -173,6 +194,7 @@ class _TransferFormState extends ConsumerState<TransferForm> {
                 toAccountId: _toAccountId,
                 note: result.note,
                 happenedAt: result.date,
+                categoryId: _categoryId,
               );
 
               // 关联标签
@@ -199,6 +221,8 @@ class _TransferFormState extends ConsumerState<TransferForm> {
               setState(() {
                 _fromAccountId = null;
                 _toAccountId = null;
+                _selectedTargetTab = 0;
+                _categoryId = null;
               });
 
               widget.onTransferComplete();
@@ -249,33 +273,29 @@ class _TransferFormState extends ConsumerState<TransferForm> {
         return SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 转出账户标题
-              Text(
-                l10n.transferFromAccount,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[700],
-                ),
-              ),
-              const SizedBox(height: 12),
-              // 转出账户网格
-              _buildAccountGrid(accounts, true, primary),
-              const SizedBox(height: 24),
-              // 转账箭头
+              // 1. 转出账户标题（居中）
               Center(
-                child: Icon(
-                  Icons.arrow_downward,
-                  color: primary,
-                  size: 32,
+                child: Text(
+                  l10n.transferFromAccount,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: BeeTokens.textPrimary(context),
+                  ),
                 ),
               ),
-              const SizedBox(height: 24),
-              // 转入账户标题
+              const SizedBox(height: 16),
+
+              // 2. 转出账户网格（2行4列）
+              _buildAccountGrid(accounts, true, primary),
+
+              const SizedBox(height: 20),
+
+              // 3. 分类选择
               Text(
-                l10n.transferToAccount,
+                l10n.transferCategoryType,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -283,8 +303,36 @@ class _TransferFormState extends ConsumerState<TransferForm> {
                 ),
               ),
               const SizedBox(height: 12),
-              // 转入账户网格
-              _buildAccountGrid(toAccounts, false, primary),
+              _buildCategorySelector(primary),
+
+              const SizedBox(height: 16),
+
+              // 4. 分隔线 + 箭头
+              Row(
+                children: [
+                  Expanded(
+                      child: Divider(color: Colors.grey[300], thickness: 1)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Icon(Icons.arrow_downward, color: primary, size: 20),
+                  ),
+                  Expanded(
+                      child: Divider(color: Colors.grey[300], thickness: 1)),
+                ],
+              ),
+
+              const SizedBox(height: 16),
+
+              // 5. Tab 切换
+              _buildTargetTab(primary),
+
+              const SizedBox(height: 16),
+
+              // 6. 根据 Tab 显示内容
+              if (_selectedTargetTab == 0)
+                _buildAccountGrid(toAccounts, false, primary)
+              else
+                _buildOthersHint(),
             ],
           ),
         );
@@ -299,25 +347,304 @@ class _TransferFormState extends ConsumerState<TransferForm> {
     );
   }
 
+  /// 构建账户网格：每页固定8个(4列*2行)，左右滑动分页
   Widget _buildAccountGrid(List<Account> accounts, bool isFrom, Color primary) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        childAspectRatio: 0.85,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: accounts.length,
-      itemBuilder: (context, index) {
-        final account = accounts[index];
-        final isSelected = isFrom
-            ? _fromAccountId == account.id
-            : _toAccountId == account.id;
+    const pageSize = 8;
+    const crossAxisCount = 4;
+    const crossAxisSpacing = 12.0;
+    const mainAxisSpacing = 12.0;
+    const childAspectRatio = 0.85; // 你原来的
+    const pageHorizontalPadding = 6.0; // ✅ 页与页边界的“缝”
 
-        return _buildAccountCard(account, isSelected, isFrom, primary);
+    final total = accounts.length;
+    final pageCount = (total / pageSize).ceil().clamp(1, 1 << 30);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Page 内部可用宽度（减去左右 padding）
+        final pageWidth = constraints.maxWidth - pageHorizontalPadding * 2;
+
+        // 单个格子宽度
+        final itemWidth =
+            (pageWidth - (crossAxisCount - 1) * crossAxisSpacing) /
+                crossAxisCount;
+
+        // 单个格子高度（由宽度和 childAspectRatio 推导）
+        final itemHeight = itemWidth / childAspectRatio;
+
+        // 两行固定网格总高度
+        final gridHeight = itemHeight * 2 + mainAxisSpacing;
+
+        return SizedBox(
+          height: gridHeight, // ✅ 不写死像素：跟屏幕宽度联动自适应
+          child: PageView.builder(
+            physics: const PageScrollPhysics(),
+            itemCount: pageCount,
+            itemBuilder: (context, pageIndex) {
+              final start = pageIndex * pageSize;
+              final end = (start + pageSize).clamp(0, total);
+              final pageAccounts = accounts.sublist(start, end);
+
+              final displayList = List<Account?>.generate(pageSize, (i) {
+                if (i < pageAccounts.length) return pageAccounts[i];
+                return null;
+              });
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: pageHorizontalPadding),
+                child: GridView.builder(
+                  padding: EdgeInsets.zero,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    childAspectRatio: childAspectRatio,
+                    crossAxisSpacing: crossAxisSpacing,
+                    mainAxisSpacing: mainAxisSpacing,
+                  ),
+                  itemCount: pageSize,
+                  itemBuilder: (context, index) {
+                    final account = displayList[index];
+                    if (account != null) {
+                      final isSelected = isFrom
+                          ? _fromAccountId == account.id
+                          : _toAccountId == account.id;
+                      return _buildAccountCard(
+                          account, isSelected, isFrom, primary);
+                    }
+                    return _buildPlaceholderCard();
+                  },
+                ),
+              );
+            },
+          ),
+        );
       },
+    );
+  }
+
+// 占位符卡片
+  Widget _buildPlaceholderCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey[300]!, width: 1),
+      ),
+    );
+  }
+
+// 分类选择器（5列网格布局）
+  Widget _buildCategorySelector(Color primary) {
+    final repo = ref.watch(repositoryProvider);
+
+    return FutureBuilder<List<Category>>(
+      future: repo.getTopLevelCategories('transfer'),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const SizedBox(
+            height: 80,
+            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          );
+        }
+
+        final categories = snapshot.data!;
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (int i = 0; i < categories.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(right: 32),
+                  child: _buildCategoryCircle(
+                      categories[i], _categoryId == categories[i].id, primary),
+                ),
+              _buildMoreButton(primary),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+// 圆形分类按钮（匹配 category_selector 样式）
+  Widget _buildCategoryCircle(
+      Category category, bool isSelected, Color primary) {
+    return InkWell(
+      onTap: () {
+        setState(() {
+          if (_categoryId == category.id) {
+            _categoryId = null;
+          } else {
+            _categoryId = category.id;
+          }
+        });
+      },
+      borderRadius: BorderRadius.circular(48),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? primary.withValues(alpha: 0.25)
+                  : BeeTokens.surfaceCategoryIcon(context),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              getCategoryIconData(category: category),
+              size: 24,
+              color: isSelected ? primary : BeeTokens.iconCategory(context),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            CategoryUtils.getDisplayName(category.name, context),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 12,
+                  color: BeeTokens.textPrimary(context),
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+// "更多"按钮（匹配 category_selector 样式）
+  Widget _buildMoreButton(Color primary) {
+    return InkWell(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => CategoryManagePage(initialTabIndex: 2),
+          ),
+        );
+      },
+      borderRadius: BorderRadius.circular(48),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: BeeTokens.surfaceCategoryIcon(context),
+            ),
+            child: Icon(
+              Icons.settings_outlined,
+              size: 24,
+              color: primary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            AppLocalizations.of(context).commonMore,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 12,
+                  color: BeeTokens.textPrimary(context),
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+// Tab 切换
+  Widget _buildTargetTab(Color primary) {
+    return Container(
+      height: 40,
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() {
+                _selectedTargetTab = 0;
+                if (_savedToAccountId != null) {
+                  _toAccountId = _savedToAccountId;
+                }
+              }),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: _selectedTargetTab == 0 ? primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  AppLocalizations.of(context).transferToAccount,
+                  style: TextStyle(
+                    color: _selectedTargetTab == 0
+                        ? Colors.white
+                        : Colors.grey[700],
+                    fontWeight: _selectedTargetTab == 0
+                        ? FontWeight.w600
+                        : FontWeight.normal,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: GestureDetector(
+              onTap: () async {
+                setState(() {
+                  if (_toAccountId != null) {
+                    _savedToAccountId = _toAccountId;
+                  }
+                  _selectedTargetTab = 1;
+                  _toAccountId = null; // 切换到"其他人"时清空
+                });
+
+                // 如果已选择转出账户，自动弹出金额弹窗
+                if (_fromAccountId != null) {
+                  await _openAmountSheet();
+                }
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: _selectedTargetTab == 1 ? primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  AppLocalizations.of(context).transferTargetOthers,
+                  style: TextStyle(
+                    color: _selectedTargetTab == 1
+                        ? Colors.white
+                        : Colors.grey[700],
+                    fontWeight: _selectedTargetTab == 1
+                        ? FontWeight.w600
+                        : FontWeight.normal,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+// "其他人/消费"提示
+  Widget _buildOthersHint() {
+    return Container(
+      height: 100,
+      alignment: Alignment.center,
+      child: Text(
+        AppLocalizations.of(context).transferTargetOthersHint,
+        style: TextStyle(
+          color: Colors.grey[600],
+          fontSize: 14,
+        ),
+      ),
     );
   }
 
@@ -349,7 +676,7 @@ class _TransferFormState extends ConsumerState<TransferForm> {
       borderRadius: BorderRadius.circular(8),
       child: Container(
         decoration: BoxDecoration(
-          color: isSelected ? primary.withOpacity(0.1) : Colors.white,
+          color: isSelected ? primary.withValues(alpha: 0.1) : Colors.white,
           border: Border.all(
             color: isSelected ? primary : Colors.grey[300]!,
             width: isSelected ? 2 : 1,
@@ -360,7 +687,7 @@ class _TransferFormState extends ConsumerState<TransferForm> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              _getIconForType(account.type),
+              AccountUtils.getIconForType(account.type),
               size: 32,
               color: isSelected ? primary : Colors.grey[600],
             ),
@@ -383,24 +710,5 @@ class _TransferFormState extends ConsumerState<TransferForm> {
         ),
       ),
     );
-  }
-
-  IconData _getIconForType(String type) {
-    switch (type) {
-      case 'cash':
-        return Icons.payments_outlined;
-      case 'bank_card':
-        return Icons.credit_card;
-      case 'credit_card':
-        return Icons.credit_score;
-      case 'alipay':
-        return Icons.currency_yuan;
-      case 'wechat':
-        return Icons.chat;
-      case 'other':
-        return Icons.account_balance_outlined;
-      default:
-        return Icons.account_balance_wallet_outlined;
-    }
   }
 }

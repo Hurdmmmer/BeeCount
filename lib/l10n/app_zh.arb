@@ -227,14 +227,15 @@
   "searchBatchCategoryTypeError": "选中的交易类型不一致，请选择全部为收入或全部为支出的交易",
   "searchDateStart": "开始",
   "searchDateEnd": "结束",
+  "analyticsDay": "日",
   "analyticsMonth": "月",
   "analyticsYear": "年",
   "analyticsAll": "全部",
   "analyticsCategoryRanking": "分类排行",
-  "analyticsNoDataSubtext": "可左右滑动切换周期，或点击按钮切换收入/支出",
+  "analyticsNoDataSubtext": "可左右滑动切换分类",
   "analyticsSwipeHint": "左右滑动切换周期",
   "analyticsSwitchTo": "切换到{type}",
-  "analyticsTipHeader": "提示：顶部胶囊可切换 月/年/全部",
+  "analyticsTipHeader": "提示：顶部胶囊可切换 全部/年/月",
   "analyticsSwipeToSwitch": "横滑切换",
   "analyticsAllYears": "全部年份",
   "analyticsToday": "今天",
@@ -286,6 +287,7 @@
   "ledgersRecords": "笔数：{count}",
   "ledgersBalance": "余额：{balance}",
   "ledgerCardDownloadCloud": "下载云账本",
+  "categoryTransfer": "转账",
   "categoryTitle": "分类管理",
   "categoryNew": "新建分类",
   "categoryExpense": "支出",
@@ -469,7 +471,19 @@
   "categoryMigrationStartButton": "开始迁移",
   "categoryMigrationCannotTitle": "无法迁移",
   "categoryMigrationCannotMessage": "选择的分类无法进行迁移，请检查分类状态。",
+  "categoryTransferType": "转账分类",
   "categoryExpenseType": "支出分类",
+  "accountLoanOutstanding": "待还",
+  "accountLoanRepaid": "已还",
+  "loanLabel": "借贷",
+  "transferCategoryType": "分类 (可选)",
+  "transferTargetOthers": "其他/消费",
+  "transferTargetOthersHint": "资金将作为支出记录，不转入任何账户",
+  "transferSelectCategoryTitle": "选择转账用途",
+  "transferNoCategoryFound": "未找到匹配的房贷、还款等分类，请去管理页添加",
+  "transferSelectCategory": "点击选择分类",
+  "commonMore": "更多",
+  "accountTypeLocked": "账户已有交易记录，无法修改账户类型",
   "categoryIncomeType": "收入分类",
   "categoryDefaultTitle": "默认分类",
   "categoryNameLabel": "分类名称",
@@ -653,9 +667,35 @@
   "categoryDetailDeleteFailed": "删除失败",
   "categoryMigrationConfirmTitle": "确认迁移",
   "categoryMigrationConfirmMessage": "确定要将「{fromName}」的 {count} 笔交易迁移到「{toName}」吗？\n\n此操作不可撤销！",
+  "@categoryMigrationConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "fromName": {
+        "type": "String"
+      },
+      "toName": {
+        "type": "String"
+      }
+    }
+  },
   "categoryMigrationConfirmOk": "确认迁移",
   "categoryMigrationCompleteTitle": "迁移完成",
   "categoryMigrationCompleteMessage": "成功将 {count} 笔交易从「{fromName}」迁移到「{toName}」。",
+  "@categoryMigrationCompleteMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "fromName": {
+        "type": "String"
+      },
+      "toName": {
+        "type": "String"
+      }
+    }
+  },
   "categoryMigrationFailedTitle": "迁移失败",
   "categoryMigrationFailedMessage": "迁移过程中发生错误：{error}",
   "categoryMigrationTransactionLabel": "{count}笔",
@@ -881,16 +921,17 @@
   "personalizeThemeLime": "柠檬绿",
   "analyticsMonthlyAvg": "月均",
   "analyticsDailyAvg": "日均",
+  "analyticsYearlyAvg": "年均",
   "analyticsOverallAvg": "平均值",
-  "analyticsTotalIncome": "总收入： ",
-  "analyticsTotalExpense": "总支出： ",
-  "analyticsBalance": "结余： ",
-  "analyticsAvgIncome": "{avgLabel}收入： ",
-  "analyticsAvgExpense": "{avgLabel}支出： ",
+  "analyticsTotalIncome": "总收入",
+  "analyticsTotalExpense": "总支出",
+  "analyticsBalance": "结余",
+  "analyticsAvgIncome": "{avgLabel}收入",
+  "analyticsAvgExpense": "{avgLabel}支出",
   "analyticsExpense": "支出",
   "analyticsIncome": "收入",
-  "analyticsTotal": "总{type}： ",
-  "analyticsAverage": "{avgLabel}： ",
+  "analyticsTotal": "总{type}",
+  "analyticsAverage": "{avgLabel}",
   "updateCheckTitle": "检查更新",
   "updateNewVersionTitle": "发现新版本 {version}",
   "updateNoApkFound": "未找到APK下载链接",
@@ -1716,7 +1757,6 @@
   "aiPromptVarOcrText": "用户输入或OCR识别的文本内容",
   "aiPromptVarCategories": "支出和收入分类列表",
   "aiPromptVarAccounts": "用户的账户列表（可能为空）",
-
   "tagManageTitle": "标签管理",
   "tagManageSubtitle": "管理交易标签",
   "tagManageEmpty": "暂无标签",
@@ -1767,7 +1807,6 @@
   "tagDetailNoTransactions": "暂无关联交易",
   "tagDetailNoTransactionsHint": "使用此标签的交易将在此显示",
   "tagNotFound": "标签不存在",
-
   "tagDefaultMeituan": "美团",
   "tagDefaultEleme": "饿了么",
   "tagDefaultTaobao": "淘宝",
@@ -1788,7 +1827,6 @@
   "tagDefaultReimbursement": "报销",
   "tagDefaultRefundable": "可退款",
   "tagDefaultRefunded": "已退款",
-
   "tabDiscover": "发现",
   "discoverTitle": "发现",
   "discoverBudget": "预算管理",
@@ -1804,7 +1842,7 @@
   "discoverLedgers": "账本管理",
   "discoverLedgersSubtitle": "管理多个账本",
   "discoverComingSoon": "功能开发中",
-  "discoverAccountsTotal": "总余额",
+  "discoverAccountsTotal": "净资产",
   "discoverAccountsCount": "{count} 个账户",
   "@discoverAccountsCount": {
     "placeholders": {
@@ -1854,7 +1892,6 @@
   "homeSwitchLedger": "选择账本",
   "homeManageLedgers": "管理账本",
   "homeNewLedger": "新建账本",
-
   "budgetTitle": "预算管理",
   "budgetEmptyHint": "还没有设置预算",
   "budgetAddTotal": "添加总预算",
@@ -1895,5 +1932,15 @@
   "budgetSaveSuccess": "预算保存成功",
   "budgetDeleteConfirm": "确定删除此预算？",
   "budgetDeleteSuccess": "预算已删除",
-  "budgetExceededWarning": "此笔消费后将超出预算"
+  "budgetExceededWarning": "此笔消费后将超出预算",
+  "accountTypeLoan": "借贷",
+  "tagCreate": "新增标签",
+  "tagName": "标签",
+  "accountSelectorCreateAccount": "创建账户",
+  "account": "账户",
+  "noteOptional": "备注（可选）",
+  "amount": "金额",
+  "newAccount": "新建账户",
+  "accountInitialBalanceInvalid": "请输入有效的金额",
+  "analyticsTransactionCount": "笔数"
 }

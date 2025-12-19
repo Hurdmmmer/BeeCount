@@ -191,10 +191,10 @@ class TransactionListState extends ConsumerState<TransactionList> {
     // 无数据时展示空状态
     if (_flatItems.isEmpty) {
       return widget.emptyWidget ??
-        AppEmpty(
-          text: AppLocalizations.of(context).commonEmpty,
-          subtext: AppLocalizations.of(context).homeNoRecords,
-        );
+          AppEmpty(
+            text: AppLocalizations.of(context).commonEmpty,
+            subtext: AppLocalizations.of(context).homeNoRecords,
+          );
     }
 
     // 使用FlutterListView渲染列表
@@ -239,12 +239,14 @@ class TransactionListState extends ConsumerState<TransactionList> {
             );
 
             // 如果启用可见性跟踪，则包装VisibilityDetector
-            if (widget.enableVisibilityTracking && widget.onDateVisibilityChanged != null) {
+            if (widget.enableVisibilityTracking &&
+                widget.onDateVisibilityChanged != null) {
               header = VisibilityDetector(
                 key: Key('header-$dateKey'),
                 onVisibilityChanged: (VisibilityInfo info) {
                   // 当可见比例大于50%时认为可见
-                  widget.onDateVisibilityChanged!(dateKey, info.visibleFraction > 0.5);
+                  widget.onDateVisibilityChanged!(
+                      dateKey, info.visibleFraction > 0.5);
                 },
                 child: header,
               );
@@ -254,12 +256,14 @@ class TransactionListState extends ConsumerState<TransactionList> {
           } else {
             // 渲染交易项
             final it = item.$2 as ({Transaction t, Category? category});
-            final allItemsInDay = item.$3 as List<({Transaction t, Category? category})>;
+            final allItemsInDay =
+                item.$3 as List<({Transaction t, Category? category})>;
             final isTransfer = it.t.type == 'transfer';
             final isExpense = it.t.type == 'expense';
 
             // 获取分类显示名称
-            final categoryName = CategoryUtils.getDisplayName(it.category?.name, context);
+            final categoryName =
+                CategoryUtils.getDisplayName(it.category?.name, context);
 
             final subtitle = it.t.note ?? '';
 
@@ -267,18 +271,21 @@ class TransactionListState extends ConsumerState<TransactionList> {
             final isLastInGroup = allItemsInDay.last.t.id == it.t.id;
 
             // 获取账户名称（仅在账户功能启用且有账户ID时）
-            final accountFeatureEnabled = ref.watch(accountFeatureEnabledProvider).value ?? false;
+            final accountFeatureEnabled =
+                ref.watch(accountFeatureEnabledProvider).value ?? false;
             String? accountName;
             String? toAccountName; // 转账目标账户名称
 
             if (accountFeatureEnabled && it.t.accountId != null) {
               // 通过 ref.watch 获取账户名称
-              final accountAsync = ref.watch(accountByIdProvider(it.t.accountId!));
+              final accountAsync =
+                  ref.watch(accountByIdProvider(it.t.accountId!));
               accountName = accountAsync.value?.name;
 
               // 如果是转账，获取目标账户名称
               if (isTransfer && it.t.toAccountId != null) {
-                final toAccountAsync = ref.watch(accountByIdProvider(it.t.toAccountId!));
+                final toAccountAsync =
+                    ref.watch(accountByIdProvider(it.t.toAccountId!));
                 toAccountName = toAccountAsync.value?.name;
               }
             }
@@ -296,7 +303,8 @@ class TransactionListState extends ConsumerState<TransactionList> {
                 return await AppDialog.confirm<bool>(
                       context,
                       title: AppLocalizations.of(context).deleteConfirmTitle,
-                      message: AppLocalizations.of(context).deleteConfirmMessage,
+                      message:
+                          AppLocalizations.of(context).deleteConfirmMessage,
                     ) ??
                     false;
               },
@@ -311,7 +319,8 @@ class TransactionListState extends ConsumerState<TransactionList> {
                 handleLocalChange(ref, ledgerId: curLedger, background: true);
 
                 if (context.mounted) {
-                  showToast(context, AppLocalizations.of(context).ledgersDeleted);
+                  showToast(
+                      context, AppLocalizations.of(context).ledgersDeleted);
                 }
               },
               child: Column(
@@ -325,26 +334,52 @@ class TransactionListState extends ConsumerState<TransactionList> {
                           .toList();
 
                       return TransactionListItem(
-                        icon: isTransfer
-                          ? Icons.swap_horiz
-                          : getCategoryIconData(category: it.category, categoryName: categoryName),
-                        title: isTransfer
-                          ? (subtitle.isNotEmpty ? subtitle : AppLocalizations.of(context).transferTitle)
-                          : (subtitle.isNotEmpty ? subtitle : categoryName),
-                        categoryName: isTransfer
-                          ? (subtitle.isNotEmpty && accountName != null && toAccountName != null
-                              ? '$accountName → $toAccountName'
-                              : null)
-                          : (subtitle.isNotEmpty ? null : categoryName),
+                        // 1. 图标逻辑：
+                        // - 如果有分类：显示分类图标 (无论是不是转账)
+                        // - 如果没分类且是转账：显示双箭头
+                        // - 其他情况(一般不会发生)：显示默认图标
+                        icon: it.category != null
+                            ? getCategoryIconData(
+                                category: it.category,
+                                categoryName: categoryName)
+                            : (isTransfer
+                                ? Icons.swap_horiz
+                                : Icons.help_outline),
+
+                        // 2. 标题逻辑(中间黑字)：
+                        // - 如果有备注：优先显示备注
+                        // - 如果没备注且有分类：显示分类名
+                        // - 如果都没且是转账：显示 "转账"
+                        title: subtitle.isNotEmpty
+                            ? subtitle
+                            : (it.category != null
+                                ? categoryName
+                                : (isTransfer
+                                    ? AppLocalizations.of(context).transferTitle
+                                    : categoryName)),
+
+                        // 3. 辅助文字(上方灰字)：
+                        // - 如果有备注(占了标题位) 且 有分类：显示分类名
+                        // - 其他情况：显示空白
+                        categoryName:
+                            (subtitle.isNotEmpty && it.category != null)
+                                ? categoryName
+                                : null,
+
                         amount: it.t.amount,
                         isExpense: isExpense,
                         hide: widget.hideAmounts,
                         happenedAt: it.t.happenedAt,
+
+                        // 4. 底部账户流向(下方灰字)：
+                        // - 只有转账才显示 A->B
+                        // - 但如果上方空间很挤(比如有备注又有分类)，可能需要斟酌，这里保持显示
                         accountName: isTransfer
-                          ? (subtitle.isEmpty && accountName != null && toAccountName != null
-                              ? '$accountName → $toAccountName'
-                              : null)
-                          : accountName,
+                            ? (accountName != null && toAccountName != null
+                                ? '$accountName → $toAccountName'
+                                : null)
+                            : accountName,
+
                         tags: tagsList.isNotEmpty ? tagsList : null,
                         onTagTap: (tagId, tagName) async {
                           await Navigator.of(context).push(
@@ -364,7 +399,9 @@ class TransactionListState extends ConsumerState<TransactionList> {
                             it.category,
                           );
                         },
-                        onCategoryTap: !isTransfer && it.category?.id != null
+                        // 5. 点击图标跳转：
+                        // - 只要有分类ID，点图标就跳转分类详情(支持转账按分类查看)
+                        onCategoryTap: it.category?.id != null
                             ? () async {
                                 await Navigator.of(context).push(
                                   MaterialPageRoute(

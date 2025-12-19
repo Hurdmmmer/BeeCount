@@ -62,7 +62,8 @@ import 'app_localizations_zh.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,7 +84,8 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -592,7 +595,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Batch Operations ({selected}/{total})'**
-  String searchBatchModeWithCount(Object selected, Object total);
+  String searchBatchModeWithCount(int selected, int total);
 
   /// No description provided for @searchExitBatchMode.
   ///
@@ -616,7 +619,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} selected'**
-  String searchSelectedCount(Object count);
+  String searchSelectedCount(int count);
 
   /// No description provided for @searchBatchSetNote.
   ///
@@ -640,7 +643,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Are you sure you want to delete the selected {count} transactions?\nThis action cannot be undone.'**
-  String searchBatchDeleteConfirmMessage(Object count);
+  String searchBatchDeleteConfirmMessage(int count);
 
   /// No description provided for @searchBatchSetNoteTitle.
   ///
@@ -652,7 +655,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Set the same note for the selected {count} transactions'**
-  String searchBatchSetNoteMessage(Object count);
+  String searchBatchSetNoteMessage(int count);
 
   /// No description provided for @searchBatchSetNoteHint.
   ///
@@ -664,43 +667,43 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Successfully deleted {count} transactions'**
-  String searchBatchDeleteSuccess(Object count);
+  String searchBatchDeleteSuccess(int count);
 
   /// No description provided for @searchBatchDeleteFailed.
   ///
   /// In en, this message translates to:
   /// **'Delete failed: {error}'**
-  String searchBatchDeleteFailed(Object error);
+  String searchBatchDeleteFailed(String error);
 
   /// No description provided for @searchBatchSetNoteSuccess.
   ///
   /// In en, this message translates to:
   /// **'Successfully set note for {count} transactions'**
-  String searchBatchSetNoteSuccess(Object count);
+  String searchBatchSetNoteSuccess(int count);
 
   /// No description provided for @searchBatchSetNoteFailed.
   ///
   /// In en, this message translates to:
   /// **'Set note failed: {error}'**
-  String searchBatchSetNoteFailed(Object error);
+  String searchBatchSetNoteFailed(String error);
 
   /// No description provided for @searchBatchChangeCategorySuccess.
   ///
   /// In en, this message translates to:
   /// **'Successfully changed category for {count} transactions'**
-  String searchBatchChangeCategorySuccess(Object count);
+  String searchBatchChangeCategorySuccess(int count);
 
   /// No description provided for @searchBatchChangeCategoryFailed.
   ///
   /// In en, this message translates to:
   /// **'Change category failed: {error}'**
-  String searchBatchChangeCategoryFailed(Object error);
+  String searchBatchChangeCategoryFailed(String error);
 
   /// No description provided for @searchResultsCount.
   ///
   /// In en, this message translates to:
   /// **'{count} results'**
-  String searchResultsCount(Object count);
+  String searchResultsCount(int count);
 
   /// No description provided for @searchFilterTitle.
   ///
@@ -768,6 +771,12 @@ abstract class AppLocalizations {
   /// **'End'**
   String get searchDateEnd;
 
+  /// No description provided for @analyticsDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get analyticsDay;
+
   /// No description provided for @analyticsMonth.
   ///
   /// In en, this message translates to:
@@ -813,7 +822,7 @@ abstract class AppLocalizations {
   /// No description provided for @analyticsTipHeader.
   ///
   /// In en, this message translates to:
-  /// **'Tip: Top capsule can switch Month/Year/All'**
+  /// **'Tip: Top capsule can switch All/Year/Month'**
   String get analyticsTipHeader;
 
   /// No description provided for @analyticsSwipeToSwitch.
@@ -898,7 +907,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Are you sure to clear all transactions in ledger \"{name}\"? This action cannot be undone.\\nThe ledger will be kept, only transaction data will be deleted.'**
-  String ledgersClearMessage(Object name);
+  String ledgersClearMessage(String name);
 
   /// No description provided for @ledgerDefaultName.
   ///
@@ -970,7 +979,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Are you sure to delete local ledger \"{name}\"?\\nCloud backup will be kept and you can restore it anytime.'**
-  String ledgersDeleteLocalMessage(Object name);
+  String ledgersDeleteLocalMessage(String name);
 
   /// No description provided for @ledgersDeleteLocalSuccess.
   ///
@@ -1164,6 +1173,12 @@ abstract class AppLocalizations {
   /// **'Success: {success}, Failed: {failed}'**
   String ledgersRestoreResult(int success, int failed);
 
+  /// No description provided for @categoryTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get categoryTransfer;
+
   /// No description provided for @categoryTitle.
   ///
   /// In en, this message translates to:
@@ -1348,7 +1363,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Column {number}'**
-  String importColumnNumber(Object number);
+  String importColumnNumber(int number);
 
   /// No description provided for @importConfirmMapping.
   ///
@@ -1414,7 +1429,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Showing first {shown} of {total} records'**
-  String importPreviewLimit(Object shown, Object total);
+  String importPreviewLimit(int shown, int total);
 
   /// No description provided for @importCategoryNotSelected.
   ///
@@ -1438,7 +1453,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Importing, success: {ok}, failed: {fail}'**
-  String importProgress(Object fail, Object ok);
+  String importProgress(int ok, int fail);
 
   /// No description provided for @importCancelImport.
   ///
@@ -1492,7 +1507,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Imported {done} / {total} records, success {ok}, failed {fail}'**
-  String importProgressDetail(Object done, Object fail, Object ok, Object total);
+  String importProgressDetail(int done, int total, int ok, int fail);
 
   /// No description provided for @importBackgroundImport.
   ///
@@ -1510,25 +1525,25 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Import Completed{cancelled}, success {ok}, failed {fail}'**
-  String importCompleted(Object cancelled, Object fail, Object ok);
+  String importCompleted(String cancelled, int ok, int fail);
 
   /// No description provided for @importSkippedNonTransactionTypes.
   ///
   /// In en, this message translates to:
   /// **'Skipped {count} non-transaction records (debts, etc.)'**
-  String importSkippedNonTransactionTypes(Object count);
+  String importSkippedNonTransactionTypes(int count);
 
   /// No description provided for @importSkippedDuplicates.
   ///
   /// In en, this message translates to:
   /// **'Skipped {count} duplicate records'**
-  String importSkippedDuplicates(Object count);
+  String importSkippedDuplicates(int count);
 
   /// No description provided for @importTransactionFailed.
   ///
   /// In en, this message translates to:
   /// **'Import failed, all changes have been rolled back: {error}'**
-  String importTransactionFailed(Object error);
+  String importTransactionFailed(String error);
 
   /// No description provided for @importFileOpenError.
   ///
@@ -2002,7 +2017,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Synced (local {count} records)'**
-  String mineSyncInSync(Object count);
+  String mineSyncInSync(int count);
 
   /// No description provided for @mineSyncInSyncSimple.
   ///
@@ -2014,7 +2029,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Local newer (local {count} records, upload recommended)'**
-  String mineSyncLocalNewer(Object count);
+  String mineSyncLocalNewer(int count);
 
   /// No description provided for @mineSyncLocalNewerSimple.
   ///
@@ -2056,37 +2071,37 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Local records: {count}'**
-  String mineSyncLocalRecords(Object count);
+  String mineSyncLocalRecords(int count);
 
   /// No description provided for @mineSyncCloudRecords.
   ///
   /// In en, this message translates to:
   /// **'Cloud records: {count}'**
-  String mineSyncCloudRecords(Object count);
+  String mineSyncCloudRecords(int count);
 
   /// No description provided for @mineSyncCloudLatest.
   ///
   /// In en, this message translates to:
   /// **'Cloud latest record time: {time}'**
-  String mineSyncCloudLatest(Object time);
+  String mineSyncCloudLatest(String time);
 
   /// No description provided for @mineSyncLocalFingerprint.
   ///
   /// In en, this message translates to:
   /// **'Local fingerprint: {fingerprint}'**
-  String mineSyncLocalFingerprint(Object fingerprint);
+  String mineSyncLocalFingerprint(String fingerprint);
 
   /// No description provided for @mineSyncCloudFingerprint.
   ///
   /// In en, this message translates to:
   /// **'Cloud fingerprint: {fingerprint}'**
-  String mineSyncCloudFingerprint(Object fingerprint);
+  String mineSyncCloudFingerprint(String fingerprint);
 
   /// No description provided for @mineSyncMessage.
   ///
   /// In en, this message translates to:
   /// **'Message: {message}'**
-  String mineSyncMessage(Object message);
+  String mineSyncMessage(String message);
 
   /// No description provided for @mineUploadTitle.
   ///
@@ -2158,7 +2173,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'New imports: {inserted}\nExisting skipped: {skipped}\nDuplicates cleaned: {deleted}'**
-  String mineDownloadResult(Object deleted, Object inserted, Object skipped);
+  String mineDownloadResult(int inserted, int skipped, int deleted);
 
   /// No description provided for @mineLoginTitle.
   ///
@@ -2230,7 +2245,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Progress: {done}/{total}, Success {ok}, Failed {fail}'**
-  String mineImportProgressSubtitle(Object done, Object fail, Object ok, Object total);
+  String mineImportProgressSubtitle(int done, int total, int ok, int fail);
 
   /// No description provided for @mineImportCompleteTitle.
   ///
@@ -2454,11 +2469,83 @@ abstract class AppLocalizations {
   /// **'Selected categories cannot be migrated, please check category status.'**
   String get categoryMigrationCannotMessage;
 
+  /// No description provided for @categoryTransferType.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Category'**
+  String get categoryTransferType;
+
   /// No description provided for @categoryExpenseType.
   ///
   /// In en, this message translates to:
   /// **'Expense Category'**
   String get categoryExpenseType;
+
+  /// No description provided for @accountTypeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Account has transactions, cannot modify account type'**
+  String get accountTypeLocked;
+
+  /// No description provided for @accountLoanOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get accountLoanOutstanding;
+
+  /// No description provided for @accountLoanRepaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Repaid'**
+  String get accountLoanRepaid;
+
+  /// No description provided for @loanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan'**
+  String get loanLabel;
+
+  /// No description provided for @transferCategoryType.
+  ///
+  /// In en, this message translates to:
+  /// **'Category (Optional)'**
+  String get transferCategoryType;
+
+  /// No description provided for @transferTargetOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Others/Expense'**
+  String get transferTargetOthers;
+
+  /// No description provided for @transferTargetOthersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded as expense, no target account'**
+  String get transferTargetOthersHint;
+
+  /// No description provided for @transferSelectCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Usage'**
+  String get transferSelectCategoryTitle;
+
+  /// No description provided for @transferNoCategoryFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching categories found, please add in management'**
+  String get transferNoCategoryFound;
+
+  /// No description provided for @transferSelectCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Category'**
+  String get transferSelectCategory;
+
+  /// No description provided for @commonMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get commonMore;
 
   /// No description provided for @categoryIncomeType.
   ///
@@ -2536,13 +2623,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Category \"{name}\" updated'**
-  String categoryUpdated(Object name);
+  String categoryUpdated(String name);
 
   /// No description provided for @categoryCreated.
   ///
   /// In en, this message translates to:
   /// **'Category \"{name}\" created'**
-  String categoryCreated(Object name);
+  String categoryCreated(String name);
 
   /// No description provided for @categoryCannotDelete.
   ///
@@ -2554,7 +2641,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'This category has {count} transaction records. Please handle them first.'**
-  String categoryCannotDeleteMessage(Object count);
+  String categoryCannotDeleteMessage(int count);
 
   /// No description provided for @categoryDeleteConfirmTitle.
   ///
@@ -2566,7 +2653,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Are you sure you want to delete category \"{name}\"? This action cannot be undone.'**
-  String categoryDeleteConfirmMessage(Object name);
+  String categoryDeleteConfirmMessage(String name);
 
   /// No description provided for @categoryDeleteError.
   ///
@@ -2578,7 +2665,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Category \"{name}\" deleted'**
-  String categoryDeleted(Object name);
+  String categoryDeleted(String name);
 
   /// No description provided for @categorySubCategoryTitle.
   ///
@@ -2626,7 +2713,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Subcategory added: {name}'**
-  String categorySubCategoryCreated(Object name);
+  String categorySubCategoryCreated(String name);
 
   /// No description provided for @categoryParentRequired.
   ///
@@ -3556,7 +3643,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Migrate {count} transactions from \"{fromName}\" to \"{toName}\"?\n\nThis operation cannot be undone!'**
-  String categoryMigrationConfirmMessage(Object count, Object fromName, Object toName);
+  String categoryMigrationConfirmMessage(
+      int count, String fromName, String toName);
 
   /// No description provided for @categoryMigrationConfirmOk.
   ///
@@ -3574,7 +3662,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Successfully migrated {count} transactions from \"{fromName}\" to \"{toName}\".'**
-  String categoryMigrationCompleteMessage(Object count, Object fromName, Object toName);
+  String categoryMigrationCompleteMessage(
+      int count, String fromName, String toName);
 
   /// No description provided for @categoryMigrationFailedTitle.
   ///
@@ -3586,7 +3675,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Migration error: {error}'**
-  String categoryMigrationFailedMessage(Object error);
+  String categoryMigrationFailedMessage(String error);
 
   /// No description provided for @categoryMigrationTransactionLabel.
   ///
@@ -4308,6 +4397,12 @@ abstract class AppLocalizations {
   /// **'Daily Avg'**
   String get analyticsDailyAvg;
 
+  /// No description provided for @analyticsYearlyAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly Avg'**
+  String get analyticsYearlyAvg;
+
   /// No description provided for @analyticsOverallAvg.
   ///
   /// In en, this message translates to:
@@ -4317,31 +4412,31 @@ abstract class AppLocalizations {
   /// No description provided for @analyticsTotalIncome.
   ///
   /// In en, this message translates to:
-  /// **'Total Income: '**
+  /// **'Total Income'**
   String get analyticsTotalIncome;
 
   /// No description provided for @analyticsTotalExpense.
   ///
   /// In en, this message translates to:
-  /// **'Total Expense: '**
+  /// **'Total Expense'**
   String get analyticsTotalExpense;
 
   /// No description provided for @analyticsBalance.
   ///
   /// In en, this message translates to:
-  /// **'Balance: '**
+  /// **'Balance'**
   String get analyticsBalance;
 
   /// No description provided for @analyticsAvgIncome.
   ///
   /// In en, this message translates to:
-  /// **'{avgLabel} Income: '**
+  /// **'{avgLabel} Income'**
   String analyticsAvgIncome(String avgLabel);
 
   /// No description provided for @analyticsAvgExpense.
   ///
   /// In en, this message translates to:
-  /// **'{avgLabel} Expense: '**
+  /// **'{avgLabel} Expense'**
   String analyticsAvgExpense(String avgLabel);
 
   /// No description provided for @analyticsExpense.
@@ -4359,13 +4454,13 @@ abstract class AppLocalizations {
   /// No description provided for @analyticsTotal.
   ///
   /// In en, this message translates to:
-  /// **'Total {type}: '**
+  /// **'Total {type}'**
   String analyticsTotal(String type);
 
   /// No description provided for @analyticsAverage.
   ///
   /// In en, this message translates to:
-  /// **'{avgLabel}: '**
+  /// **'{avgLabel}'**
   String analyticsAverage(String avgLabel);
 
   /// No description provided for @updateCheckTitle.
@@ -4690,7 +4785,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Found update package:\\n\\nFile name: {fileName}\\nSize: {fileSize}MB\\nDownload time: {time}\\n\\nInstall immediately?'**
-  String updateInstallPackageFoundMessage(String fileName, String fileSize, String time);
+  String updateInstallPackageFoundMessage(
+      String fileName, String fileSize, String time);
 
   /// No description provided for @updateMultiplePackagesFoundMessage.
   ///
@@ -8825,9 +8921,70 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This expense will exceed the budget'**
   String get budgetExceededWarning;
+
+  /// No description provided for @accountTypeLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan'**
+  String get accountTypeLoan;
+
+  /// No description provided for @tagCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Tag'**
+  String get tagCreate;
+
+  /// No description provided for @tagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get tagName;
+
+  /// No description provided for @accountSelectorCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get accountSelectorCreateAccount;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @noteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get noteOptional;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// No description provided for @newAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New Account'**
+  String get newAccount;
+
+  /// No description provided for @accountInitialBalanceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid amount'**
+  String get accountInitialBalanceInvalid;
+
+  /// No description provided for @analyticsTransactionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get analyticsTransactionCount;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -8836,34 +8993,37 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'zh': {
-  switch (locale.countryCode) {
-    case 'TW': return AppLocalizationsZhTw();
-   }
-  break;
-   }
+    case 'zh':
+      {
+        switch (locale.countryCode) {
+          case 'TW':
+            return AppLocalizationsZhTw();
+        }
+        break;
+      }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en': return AppLocalizationsEn();
-    case 'zh': return AppLocalizationsZh();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

@@ -135,24 +135,104 @@
   "searchNoResults": "No matching results found",
   "searchBatchMode": "Batch Operations",
   "searchBatchModeWithCount": "Batch Operations ({selected}/{total})",
+  "@searchBatchModeWithCount": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "searchExitBatchMode": "Exit Batch Mode",
   "searchSelectAll": "Select All",
   "searchDeselectAll": "Deselect All",
   "searchSelectedCount": "{count} selected",
+  "@searchSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchBatchSetNote": "Set Note",
   "searchBatchChangeCategory": "Change Category",
   "searchBatchDeleteConfirmTitle": "Confirm Delete",
   "searchBatchDeleteConfirmMessage": "Are you sure you want to delete the selected {count} transactions?\nThis action cannot be undone.",
+  "@searchBatchDeleteConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchBatchSetNoteTitle": "Batch Set Note",
   "searchBatchSetNoteMessage": "Set the same note for the selected {count} transactions",
+  "@searchBatchSetNoteMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchBatchSetNoteHint": "Enter note content (leave empty to clear notes)",
   "searchBatchDeleteSuccess": "Successfully deleted {count} transactions",
+  "@searchBatchDeleteSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchBatchDeleteFailed": "Delete failed: {error}",
+  "@searchBatchDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "searchBatchSetNoteSuccess": "Successfully set note for {count} transactions",
+  "@searchBatchSetNoteSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchBatchSetNoteFailed": "Set note failed: {error}",
+  "@searchBatchSetNoteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "searchBatchChangeCategorySuccess": "Successfully changed category for {count} transactions",
+  "@searchBatchChangeCategorySuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchBatchChangeCategoryFailed": "Change category failed: {error}",
+  "@searchBatchChangeCategoryFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "searchResultsCount": "{count} results",
+  "@searchResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchFilterTitle": "Filter",
   "searchAmountFilter": "Amount Filter",
   "searchDateFilter": "Date Filter",
@@ -164,6 +244,7 @@
   "searchBatchCategoryTypeError": "Selected transactions have different types, please select all income or all expense",
   "searchDateStart": "Start",
   "searchDateEnd": "End",
+  "analyticsDay": "Day",
   "analyticsMonth": "Month",
   "analyticsYear": "Year",
   "analyticsAll": "All",
@@ -178,7 +259,7 @@
       }
     }
   },
-  "analyticsTipHeader": "Tip: Top capsule can switch Month/Year/All",
+  "analyticsTipHeader": "Tip: Top capsule can switch All/Year/Month",
   "analyticsSwipeToSwitch": "Swipe to switch",
   "analyticsAllYears": "All Years",
   "analyticsToday": "Today",
@@ -193,6 +274,13 @@
   "ledgersNew": "New Ledger",
   "ledgersClear": "Clear Ledger",
   "ledgersClearMessage": "Are you sure to clear all transactions in ledger \"{name}\"? This action cannot be undone.\\nThe ledger will be kept, only transaction data will be deleted.",
+  "@ledgersClearMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ledgerDefaultName": "Default Ledger",
   "ledgersEdit": "Edit Ledger",
   "ledgersDelete": "Delete Ledger",
@@ -205,6 +293,13 @@
   "ledgersDeleteLocal": "Delete Local Ledger Only",
   "ledgersDeleteLocalTitle": "Delete Local Ledger",
   "ledgersDeleteLocalMessage": "Are you sure to delete local ledger \"{name}\"?\\nCloud backup will be kept and you can restore it anytime.",
+  "@ledgersDeleteLocalMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ledgersDeleteLocalSuccess": "Local ledger deleted",
   "ledgersName": "Name",
   "ledgersDefaultLedgerName": "Default Ledger",
@@ -296,6 +391,7 @@
       }
     }
   },
+  "categoryTransfer": "Transfer",
   "categoryTitle": "Category Management",
   "categoryNew": "New Category",
   "categoryExpense": "Expense",
@@ -334,6 +430,13 @@
   "importReading": "Reading file…",
   "importPreparing": "Preparing…",
   "importColumnNumber": "Column {number}",
+  "@importColumnNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "importConfirmMapping": "Confirm Mapping",
   "importCategoryMapping": "Category Mapping",
   "importNoDataParsed": "No data parsed. Please return to previous page to check CSV content or separator.",
@@ -345,10 +448,30 @@
   "importFieldNote": "Note",
   "importPreview": "Data Preview",
   "importPreviewLimit": "Showing first {shown} of {total} records",
+  "@importPreviewLimit": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "importCategoryNotSelected": "Category not selected",
   "importCategoryMappingDescription": "Please select corresponding local categories for each category name:",
   "importKeepOriginalName": "Keep original name",
   "importProgress": "Importing, success: {ok}, failed: {fail}",
+  "@importProgress": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "fail": {
+        "type": "int"
+      }
+    }
+  },
   "importCancelImport": "Cancel Import",
   "importCompleteTitle": "Import Complete",
   "importSelectCategoryFirst": "Please select category mapping first",
@@ -358,12 +481,62 @@
   "importAutoDetect": "Auto Detect",
   "importInProgress": "Import in Progress",
   "importProgressDetail": "Imported {done} / {total} records, success {ok}, failed {fail}",
+  "@importProgressDetail": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "ok": {
+        "type": "int"
+      },
+      "fail": {
+        "type": "int"
+      }
+    }
+  },
   "importBackgroundImport": "Background Import",
   "importCancelled": "Import Cancelled",
   "importCompleted": "Import Completed{cancelled}, success {ok}, failed {fail}",
+  "@importCompleted": {
+    "placeholders": {
+      "cancelled": {
+        "type": "String"
+      },
+      "ok": {
+        "type": "int"
+      },
+      "fail": {
+        "type": "int"
+      }
+    }
+  },
   "importSkippedNonTransactionTypes": "Skipped {count} non-transaction records (debts, etc.)",
+  "@importSkippedNonTransactionTypes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importSkippedDuplicates": "Skipped {count} duplicate records",
+  "@importSkippedDuplicates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importTransactionFailed": "Import failed, all changes have been rolled back: {error}",
+  "@importTransactionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "importFileOpenError": "Unable to open file picker: {error}",
   "@importFileOpenError": {
     "placeholders": {
@@ -450,8 +623,22 @@
   "mineSyncNotConfigured": "Cloud not configured",
   "mineSyncNoRemote": "No cloud backup",
   "mineSyncInSync": "Synced (local {count} records)",
+  "@mineSyncInSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mineSyncInSyncSimple": "Synced",
   "mineSyncLocalNewer": "Local newer (local {count} records, upload recommended)",
+  "@mineSyncLocalNewer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mineSyncLocalNewerSimple": "Local newer",
   "mineSyncCloudNewer": "Cloud newer (download recommended)",
   "mineSyncCloudNewerSimple": "Cloud newer",
@@ -459,11 +646,53 @@
   "mineSyncError": "Failed to get status",
   "mineSyncDetailTitle": "Sync Status Details",
   "mineSyncLocalRecords": "Local records: {count}",
+  "@mineSyncLocalRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mineSyncCloudRecords": "Cloud records: {count}",
+  "@mineSyncCloudRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mineSyncCloudLatest": "Cloud latest record time: {time}",
+  "@mineSyncCloudLatest": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "mineSyncLocalFingerprint": "Local fingerprint: {fingerprint}",
+  "@mineSyncLocalFingerprint": {
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      }
+    }
+  },
   "mineSyncCloudFingerprint": "Cloud fingerprint: {fingerprint}",
+  "@mineSyncCloudFingerprint": {
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      }
+    }
+  },
   "mineSyncMessage": "Message: {message}",
+  "@mineSyncMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "mineUploadTitle": "Upload",
   "mineUploadNeedLogin": "Login required",
   "mineUploadNeedCloudService": "Available in cloud service mode only",
@@ -476,6 +705,19 @@
   "mineDownloadNeedCloudService": "Available in cloud service mode only",
   "mineDownloadComplete": "Complete",
   "mineDownloadResult": "New imports: {inserted}\nExisting skipped: {skipped}\nDuplicates cleaned: {deleted}",
+  "@mineDownloadResult": {
+    "placeholders": {
+      "inserted": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "deleted": {
+        "type": "int"
+      }
+    }
+  },
   "mineLoginTitle": "Login / Register",
   "mineLoginSubtitle": "Only needed for sync",
   "mineLoggedInEmail": "Logged in",
@@ -488,6 +730,22 @@
   "mineAutoSyncNeedLogin": "Login required to enable",
   "mineImportProgressTitle": "Importing in background...",
   "mineImportProgressSubtitle": "Progress: {done}/{total}, Success {ok}, Failed {fail}",
+  "@mineImportProgressSubtitle": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "ok": {
+        "type": "int"
+      },
+      "fail": {
+        "type": "int"
+      }
+    }
+  },
   "mineImportCompleteTitle": "Import complete",
   "mineCategoryManagement": "Category Management",
   "mineCategoryManagementSubtitle": "Edit custom categories",
@@ -525,7 +783,19 @@
   "categoryMigrationStartButton": "Start Migration",
   "categoryMigrationCannotTitle": "Cannot Migrate",
   "categoryMigrationCannotMessage": "Selected categories cannot be migrated, please check category status.",
+  "categoryTransferType": "Transfer Category",
   "categoryExpenseType": "Expense Category",
+  "accountTypeLocked": "Account has transactions, cannot modify account type",
+  "accountLoanOutstanding": "Outstanding",
+  "accountLoanRepaid": "Repaid",
+  "loanLabel": "Loan",
+  "transferCategoryType": "Category (Optional)",
+  "transferTargetOthers": "Others/Expense",
+  "transferTargetOthersHint": "Recorded as expense, no target account",
+  "transferSelectCategoryTitle": "Select Usage",
+  "transferNoCategoryFound": "No matching categories found, please add in management",
+  "transferSelectCategory": "Select Category",
+  "commonMore": "More",
   "categoryIncomeType": "Income Category",
   "categoryDefaultTitle": "Default Category",
   "categoryNameLabel": "Category Name",
@@ -539,13 +809,48 @@
   "categoryDeleteSubtitle": "Cannot be recovered after deletion",
   "categorySaveError": "Save failed",
   "categoryUpdated": "Category \"{name}\" updated",
+  "@categoryUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "categoryCreated": "Category \"{name}\" created",
+  "@categoryCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "categoryCannotDelete": "Cannot delete",
   "categoryCannotDeleteMessage": "This category has {count} transaction records. Please handle them first.",
+  "@categoryCannotDeleteMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "categoryDeleteConfirmTitle": "Delete Category",
   "categoryDeleteConfirmMessage": "Are you sure you want to delete category \"{name}\"? This action cannot be undone.",
+  "@categoryDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "categoryDeleteError": "Delete failed",
   "categoryDeleted": "Category \"{name}\" deleted",
+  "@categoryDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "categorySubCategoryTitle": "Subcategory",
   "categorySubCategoryDescriptionEnabled": "This category belongs to a parent category",
   "categorySubCategoryDescriptionDisabled": "This is an independent top-level category",
@@ -554,6 +859,13 @@
   "categorySelectParentTitle": "Select Parent Category",
   "categorySelectParentDescription": "Only categories without transaction records can be selected as parent",
   "categorySubCategoryCreated": "Subcategory added: {name}",
+  "@categorySubCategoryCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "categoryParentRequired": "Please select parent category",
   "categoryParentRequiredTitle": "Error",
   "categoryExpenseList": "Dining-Transport-Shopping-Entertainment-Home-Family-Communication-Utilities-Housing-Medical-Education-Pets-Sports-Digital-Travel-Alcohol & Tobacco-Baby Care-Beauty-Repair-Social-Learning-Car-Taxi-Subway-Delivery-Property-Parking-Donation-Gift-Tax-Beverage-Clothing-Snacks-Red Packet-Fruit-Game-Book-Lover-Decoration-Daily Goods-Lottery-Stock-Social Security-Express-Work",
@@ -709,11 +1021,44 @@
   "categoryDetailDeleteFailed": "Delete failed",
   "categoryMigrationConfirmTitle": "Confirm Migration",
   "categoryMigrationConfirmMessage": "Migrate {count} transactions from \"{fromName}\" to \"{toName}\"?\n\nThis operation cannot be undone!",
+  "@categoryMigrationConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "fromName": {
+        "type": "String"
+      },
+      "toName": {
+        "type": "String"
+      }
+    }
+  },
   "categoryMigrationConfirmOk": "Confirm Migration",
   "categoryMigrationCompleteTitle": "Migration Complete",
   "categoryMigrationCompleteMessage": "Successfully migrated {count} transactions from \"{fromName}\" to \"{toName}\".",
+  "@categoryMigrationCompleteMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "fromName": {
+        "type": "String"
+      },
+      "toName": {
+        "type": "String"
+      }
+    }
+  },
   "categoryMigrationFailedTitle": "Migration Failed",
   "categoryMigrationFailedMessage": "Migration error: {error}",
+  "@categoryMigrationFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "categoryMigrationTransactionLabel": "{count} records",
   "@categoryMigrationTransactionLabel": {
     "placeholders": {
@@ -883,11 +1228,12 @@
   "personalizeThemeLime": "Lime Green",
   "analyticsMonthlyAvg": "Monthly Avg",
   "analyticsDailyAvg": "Daily Avg",
+  "analyticsYearlyAvg": "Yearly Avg",
   "analyticsOverallAvg": "Overall Avg",
-  "analyticsTotalIncome": "Total Income: ",
-  "analyticsTotalExpense": "Total Expense: ",
-  "analyticsBalance": "Balance: ",
-  "analyticsAvgIncome": "{avgLabel} Income: ",
+  "analyticsTotalIncome": "Total Income",
+  "analyticsTotalExpense": "Total Expense",
+  "analyticsBalance": "Balance",
+  "analyticsAvgIncome": "{avgLabel} Income",
   "@analyticsAvgIncome": {
     "placeholders": {
       "avgLabel": {
@@ -895,7 +1241,7 @@
       }
     }
   },
-  "analyticsAvgExpense": "{avgLabel} Expense: ",
+  "analyticsAvgExpense": "{avgLabel} Expense",
   "@analyticsAvgExpense": {
     "placeholders": {
       "avgLabel": {
@@ -905,7 +1251,7 @@
   },
   "analyticsExpense": "Expense",
   "analyticsIncome": "Income",
-  "analyticsTotal": "Total {type}: ",
+  "analyticsTotal": "Total {type}",
   "@analyticsTotal": {
     "placeholders": {
       "type": {
@@ -913,7 +1259,7 @@
       }
     }
   },
-  "analyticsAverage": "{avgLabel}: ",
+  "analyticsAverage": "{avgLabel}",
   "@analyticsAverage": {
     "placeholders": {
       "avgLabel": {
@@ -1777,7 +2123,6 @@
   "aiPromptVarOcrText": "User input or OCR recognized text content",
   "aiPromptVarCategories": "Expense and income category list",
   "aiPromptVarAccounts": "User's account list (may be empty)",
-
   "tagManageTitle": "Tags",
   "tagManageSubtitle": "Manage transaction tags",
   "tagManageEmpty": "No tags yet",
@@ -1828,7 +2173,6 @@
   "tagDetailNoTransactions": "No related transactions",
   "tagDetailNoTransactionsHint": "Transactions with this tag will appear here",
   "tagNotFound": "Tag not found",
-
   "tagDefaultMeituan": "Meituan",
   "tagDefaultEleme": "Eleme",
   "tagDefaultTaobao": "Taobao",
@@ -1849,7 +2193,6 @@
   "tagDefaultReimbursement": "Reimbursable",
   "tagDefaultRefundable": "Refundable",
   "tagDefaultRefunded": "Refunded",
-
   "tabDiscover": "Discover",
   "discoverTitle": "Discover",
   "discoverBudget": "Budget",
@@ -1915,7 +2258,6 @@
   "homeSwitchLedger": "Select Ledger",
   "homeManageLedgers": "Manage Ledgers",
   "homeNewLedger": "New Ledger",
-
   "budgetTitle": "Budget",
   "budgetEmptyHint": "No budget set yet",
   "budgetAddTotal": "Add Total Budget",
@@ -1956,5 +2298,15 @@
   "budgetSaveSuccess": "Budget saved",
   "budgetDeleteConfirm": "Delete this budget?",
   "budgetDeleteSuccess": "Budget deleted",
-  "budgetExceededWarning": "This expense will exceed the budget"
+  "budgetExceededWarning": "This expense will exceed the budget",
+  "accountTypeLoan": "Loan",
+  "tagCreate": "Create Tag",
+  "tagName": "Tag",
+  "accountSelectorCreateAccount": "Create Account",
+  "account": "Account",
+  "noteOptional": "Note (optional)",
+  "amount": "Amount",
+  "newAccount": "New Account",
+  "accountInitialBalanceInvalid": "Please enter a valid amount",
+  "analyticsTransactionCount": "Transactions"
 }

@@ -192,13 +192,26 @@ class _CategoryEditPageState extends ConsumerState<CategoryEditPage> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   // 分类类型提示
+                  // ↓↓↓ 修改文字逻辑：增加转账类型文字 ↓↓↓
                   Card(
                     child: ListTile(
                       leading: Icon(
-                        widget.kind == 'expense' ? Icons.trending_down : Icons.trending_up,
-                        color: widget.kind == 'expense' ? BeeTokens.error(context) : BeeTokens.success(context),
+                        widget.kind == 'transfer'
+                            ? Icons.swap_horiz
+                            : (widget.kind == 'expense'
+                                ? Icons.trending_down
+                                : Icons.trending_up),
+                        color: widget.kind == 'transfer'
+                            ? Theme.of(context).colorScheme.primary
+                            : (widget.kind == 'expense'
+                                ? BeeTokens.error(context)
+                                : BeeTokens.success(context)),
                       ),
-                      title: Text(widget.kind == 'expense' ? AppLocalizations.of(context).categoryExpenseType : AppLocalizations.of(context).categoryIncomeType),
+                      title: Text(widget.kind == 'transfer'
+                          ? AppLocalizations.of(context).categoryTransferType
+                          : (widget.kind == 'expense'
+                              ? AppLocalizations.of(context).categoryExpenseType
+                              : AppLocalizations.of(context).categoryIncomeType)),
                     ),
                   ),
 

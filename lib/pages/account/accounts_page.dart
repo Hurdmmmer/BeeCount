@@ -14,65 +14,10 @@ import '../../utils/ui_scale_extensions.dart';
 import '../../utils/currencies.dart';
 import 'account_edit_page.dart';
 import 'account_detail_page.dart';
+import '../../utils/account_utils.dart';
 
 class AccountsPage extends ConsumerWidget {
   const AccountsPage({super.key});
-
-  IconData _getIconForType(String type) {
-    switch (type) {
-      case 'cash':
-        return Icons.payments_outlined;
-      case 'bank_card':
-        return Icons.credit_card;
-      case 'credit_card':
-        return Icons.credit_score;
-      case 'alipay':
-        return Icons.currency_yuan;
-      case 'wechat':
-        return Icons.chat;
-      case 'other':
-        return Icons.account_balance_outlined;
-      default:
-        return Icons.account_balance_wallet_outlined;
-    }
-  }
-
-  String _getTypeLabel(BuildContext context, String type) {
-    final l10n = AppLocalizations.of(context);
-    switch (type) {
-      case 'cash':
-        return l10n.accountTypeCash;
-      case 'bank_card':
-        return l10n.accountTypeBankCard;
-      case 'credit_card':
-        return l10n.accountTypeCreditCard;
-      case 'alipay':
-        return l10n.accountTypeAlipay;
-      case 'wechat':
-        return l10n.accountTypeWechat;
-      case 'other':
-        return l10n.accountTypeOther;
-      default:
-        return type;
-    }
-  }
-
-  Color _getColorForType(String type, Color primaryColor) {
-    switch (type) {
-      case 'alipay':
-        return const Color(0xFF1677FF); // 支付宝蓝
-      case 'wechat':
-        return const Color(0xFF07C160); // 微信绿
-      case 'cash':
-        return Colors.orange;
-      case 'bank_card':
-        return const Color(0xFF1890FF); // 银行卡蓝
-      case 'credit_card':
-        return Colors.purple;
-      default:
-        return primaryColor;
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,7 +25,6 @@ class AccountsPage extends ConsumerWidget {
     final ledgerId = ref.watch(currentLedgerIdProvider);
     // v1.15.0: 显示所有账户，不限账本
     final accountsAsync = ref.watch(allAccountsStreamProvider);
-    final accountFeatureAsync = ref.watch(accountFeatureEnabledProvider);
     final primaryColor = ref.watch(primaryColorProvider);
     // v1.15.0: 全局统计，不再限制账本
     final totalStatsAsync = ref.watch(allAccountsTotalStatsProvider);
@@ -93,7 +37,17 @@ class AccountsPage extends ConsumerWidget {
           PrimaryHeader(
             title: l10n.accountsTitle,
             showBack: true,
+            // 布局中右上角的按钮设置
             actions: [
+              IconButton(
+                onPressed: () {
+                  // 从 accountsAsync 中获取当前的账户列表数据传给弹窗
+                  final accounts = accountsAsync.valueOrNull ?? [];
+                  _showAccountSettings(context, ref, accounts);
+                },
+                icon: const Icon(Icons.tune), // 使用调节/设置图标
+                tooltip: l10n.commonSettings,
+              ),
               IconButton(
                 onPressed: () => _addAccount(context, ref, ledgerId),
                 icon: const Icon(Icons.add),
@@ -110,62 +64,6 @@ class AccountsPage extends ConsumerWidget {
                     vertical: 8.0.scaled(context, ref),
                   ),
                   children: [
-                    // 功能开关卡片
-                    accountFeatureAsync.when(
-                      data: (enabled) {
-                        return SectionCard(
-                          margin: EdgeInsets.zero,
-                          child: Column(
-                            children: [
-                              SwitchListTile(
-                                title: Text(
-                                  l10n.accountsEnableFeature,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                subtitle: Text(l10n.accountsFeatureDescription),
-                                value: enabled,
-                                activeColor: primaryColor,
-                                onChanged: (value) async {
-                                  await ref
-                                      .read(accountFeatureSetterProvider)
-                                      .setEnabled(value);
-                                  ref.invalidate(accountFeatureEnabledProvider);
-                                },
-                              ),
-                              // 默认账户设置（仅在启用账户功能时显示）
-                              if (enabled && accounts.isNotEmpty) ...[
-                                Divider(
-                                  height: 1,
-                                  color: BeeTokens.divider(context),
-                                ),
-                                _DefaultAccountSelector(
-                                  accounts: accounts,
-                                  primaryColor: primaryColor,
-                                  type: 'expense',
-                                ),
-                                Divider(
-                                  height: 1,
-                                  indent: 16,
-                                  endIndent: 16,
-                                  color: BeeTokens.divider(context),
-                                ),
-                                _DefaultAccountSelector(
-                                  accounts: accounts,
-                                  primaryColor: primaryColor,
-                                  type: 'income',
-                                ),
-                              ],
-                            ],
-                          ),
-                        );
-                      },
-                      loading: () => const SizedBox.shrink(),
-                      error: (_, __) => const SizedBox.shrink(),
-                    ),
-
                     if (accounts.isEmpty)
                       // 空状态
                       SizedBox(
@@ -189,7 +87,8 @@ class AccountsPage extends ConsumerWidget {
                               ),
                               SizedBox(height: 24.0.scaled(context, ref)),
                               ElevatedButton.icon(
-                                onPressed: () => _addAccount(context, ref, ledgerId),
+                                onPressed: () =>
+                                    _addAccount(context, ref, ledgerId),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: primaryColor,
                                   foregroundColor: Colors.white,
@@ -269,10 +168,9 @@ class AccountsPage extends ConsumerWidget {
                         return _AccountCard(
                           account: account,
                           primaryColor: primaryColor,
-                          typeColor:
-                              _getColorForType(account.type, primaryColor),
-                          icon: _getIconForType(account.type),
-                          typeLabel: _getTypeLabel(context, account.type),
+                          typeColor: AccountUtils.getColorForType(account.type, primaryColor),
+                          icon: AccountUtils.getIconForType(account.type),
+                          typeLabel: AccountUtils.getTypeLabel(context, account.type),
                           stats: allStatsAsync.asData?.value[account.id],
                           onTap: () =>
                               _viewAccountDetail(context, ref, account),
@@ -295,7 +193,110 @@ class AccountsPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _addAccount(BuildContext context, WidgetRef ref, int ledgerId) async {
+  // 新增：显示账户设置的底部弹窗
+  void _showAccountSettings(
+      BuildContext context, WidgetRef ref, List<db.Account> accounts) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true, // 允许弹窗高度自适应
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) {
+        // 在弹窗内部获取最新的 riverpod 状态
+        return Consumer(
+          builder: (context, ref, child) {
+            final l10n = AppLocalizations.of(context);
+            // 获取账户功能开关状态
+            final accountFeatureAsync =
+                ref.watch(accountFeatureEnabledProvider);
+            final primaryColor = ref.watch(primaryColorProvider);
+
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min, // 高度自适应内容
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 1. 顶部标题栏
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Text(
+                      l10n.commonSettings, // "设置"
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  // 2. 账户功能开关
+                  accountFeatureAsync.when(
+                    data: (enabled) {
+                      return Column(
+                        children: [
+                          SwitchListTile(
+                            title: Text(
+                              l10n.accountsEnableFeature,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            subtitle: Text(l10n.accountsFeatureDescription),
+                            value: enabled,
+                            activeColor: primaryColor,
+                            onChanged: (value) async {
+                              await ref
+                                  .read(accountFeatureSetterProvider)
+                                  .setEnabled(value);
+                              // 刷新状态
+                              ref.invalidate(accountFeatureEnabledProvider);
+                            },
+                          ),
+                          // 3. 默认账户设置（仅在开启且有账户时显示）
+                          if (enabled && accounts.isNotEmpty) ...[
+                            Divider(
+                              height: 1,
+                              color: BeeTokens.divider(context),
+                            ),
+                            _DefaultAccountSelector(
+                              accounts: accounts,
+                              primaryColor: primaryColor,
+                              type: 'expense',
+                            ),
+                            Divider(
+                              height: 1,
+                              indent: 16,
+                              endIndent: 16,
+                              color: BeeTokens.divider(context),
+                            ),
+                            _DefaultAccountSelector(
+                              accounts: accounts,
+                              primaryColor: primaryColor,
+                              type: 'income',
+                            ),
+                          ],
+                        ],
+                      );
+                    },
+                    loading: () => const LinearProgressIndicator(),
+                    error: (_, __) => const SizedBox.shrink(),
+                  ),
+                  SizedBox(height: 24.0.scaled(context, ref)),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _addAccount(
+      BuildContext context, WidgetRef ref, int ledgerId) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => AccountEditPage(ledgerId: ledgerId),
@@ -401,6 +402,8 @@ class _AccountCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isLoan = account.type == 'loan'; // 判断是否为借贷账户
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -497,19 +500,24 @@ class _AccountCard extends ConsumerWidget {
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
-                                        SizedBox(width: 8.0.scaled(context, ref)),
+                                        SizedBox(
+                                            width: 8.0.scaled(context, ref)),
                                         // v1.15.0: 显示币种名称（如：人民币、美元）
                                         Container(
                                           padding: EdgeInsets.symmetric(
-                                            horizontal: 6.0.scaled(context, ref),
+                                            horizontal:
+                                                6.0.scaled(context, ref),
                                             vertical: 2.0.scaled(context, ref),
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withValues(alpha: 0.2),
-                                            borderRadius: BorderRadius.circular(4.0.scaled(context, ref)),
+                                            color: Colors.white
+                                                .withValues(alpha: 0.2),
+                                            borderRadius: BorderRadius.circular(
+                                                4.0.scaled(context, ref)),
                                           ),
                                           child: Text(
-                                            getCurrencyName(account.currency, context),
+                                            getCurrencyName(
+                                                account.currency, context),
                                             style: const TextStyle(
                                               fontSize: 12,
                                               color: Colors.white,
@@ -517,6 +525,35 @@ class _AccountCard extends ConsumerWidget {
                                             ),
                                           ),
                                         ),
+                                        // 新增：如果是借贷账户，显示“借贷”标签
+                                        if (isLoan) ...[
+                                          SizedBox(
+                                              width: 8.0.scaled(context, ref)),
+                                          Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal:
+                                                  6.0.scaled(context, ref),
+                                              vertical:
+                                                  2.0.scaled(context, ref),
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.2),
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                      4.0.scaled(context, ref)),
+                                            ),
+                                            child: Text(
+                                              AppLocalizations.of(context)
+                                                  .loanLabel,
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ],
                                     ),
                                   ),
@@ -557,42 +594,72 @@ class _AccountCard extends ConsumerWidget {
                     SizedBox(height: 16.0.scaled(context, ref)),
                     // 统计数据
                     if (stats != null)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _CardStatItem(
-                              label:
-                                  AppLocalizations.of(context).accountBalance,
-                              value: stats!.balance,
-                              currencyCode: account.currency,
+                      // 如果是借贷账户，显示独特布局
+                      if (isLoan)
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _CardStatItem(
+                                label: AppLocalizations.of(context)
+                                    .accountLoanOutstanding, // 待还
+                                value: stats!.balance.abs(), // 余额取绝对值
+                                currencyCode: account.currency,
+                              ),
                             ),
-                          ),
-                          Container(
-                            width: 1,
-                            height: 30.0.scaled(context, ref),
-                            color: Colors.white.withValues(alpha: 0.2),
-                          ),
-                          Expanded(
-                            child: _CardStatItem(
-                              label: AppLocalizations.of(context).homeIncome,
-                              value: stats!.income,
-                              currencyCode: account.currency,
+                            Container(
+                              width: 1,
+                              height: 30.0.scaled(context, ref),
+                              color: Colors.white.withValues(alpha: 0.2),
                             ),
-                          ),
-                          Container(
-                            width: 1,
-                            height: 30.0.scaled(context, ref),
-                            color: Colors.white.withValues(alpha: 0.2),
-                          ),
-                          Expanded(
-                            child: _CardStatItem(
-                              label: AppLocalizations.of(context).homeExpense,
-                              value: stats!.expense,
-                              currencyCode: account.currency,
+                            Expanded(
+                              child: _CardStatItem(
+                                label: AppLocalizations.of(context)
+                                    .accountLoanRepaid, // 已还
+                                value: stats!.income, // 收入即为还款
+                                currencyCode: account.currency,
+                              ),
                             ),
-                          ),
-                        ],
-                      )
+                            // 不显示支出列
+                          ],
+                        )
+                      else
+                        // 普通账户显示原样式
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _CardStatItem(
+                                label:
+                                    AppLocalizations.of(context).accountBalance,
+                                value: stats!.balance,
+                                currencyCode: account.currency,
+                              ),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 30.0.scaled(context, ref),
+                              color: Colors.white.withValues(alpha: 0.2),
+                            ),
+                            Expanded(
+                              child: _CardStatItem(
+                                label: AppLocalizations.of(context).homeIncome,
+                                value: stats!.income,
+                                currencyCode: account.currency,
+                              ),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 30.0.scaled(context, ref),
+                              color: Colors.white.withValues(alpha: 0.2),
+                            ),
+                            Expanded(
+                              child: _CardStatItem(
+                                label: AppLocalizations.of(context).homeExpense,
+                                value: stats!.expense,
+                                currencyCode: account.currency,
+                              ),
+                            ),
+                          ],
+                        )
                     else
                       Center(
                         child: Padding(
@@ -683,9 +750,8 @@ class _DefaultAccountSelector extends ConsumerWidget {
         // 查找默认账户
         db.Account? defaultAccount;
         if (defaultAccountId != null) {
-          defaultAccount = accounts
-              .where((a) => a.id == defaultAccountId)
-              .firstOrNull;
+          defaultAccount =
+              accounts.where((a) => a.id == defaultAccountId).firstOrNull;
         }
 
         final title = isIncome
@@ -725,11 +791,14 @@ class _DefaultAccountSelector extends ConsumerWidget {
               ),
             ],
           ),
-          onTap: () => _showAccountPicker(context, ref, accounts, defaultAccountId),
+          onTap: () =>
+              _showAccountPicker(context, ref, accounts, defaultAccountId),
         );
       },
       loading: () => ListTile(
-        title: Text(isIncome ? l10n.accountDefaultIncomeTitle : l10n.accountDefaultExpenseTitle),
+        title: Text(isIncome
+            ? l10n.accountDefaultIncomeTitle
+            : l10n.accountDefaultExpenseTitle),
         trailing: const SizedBox(
           width: 16,
           height: 16,
@@ -766,7 +835,8 @@ class _DefaultAccountSelector extends ConsumerWidget {
             children: [
               // 不设置选项
               _buildAccountOption(
-                context, ref,
+                context,
+                ref,
                 title: l10n.accountDefaultNone,
                 icon: Icons.block,
                 iconColor: BeeTokens.iconSecondary(context),
@@ -790,11 +860,12 @@ class _DefaultAccountSelector extends ConsumerWidget {
               ...accounts.map((account) {
                 final isSelected = account.id == currentDefaultId;
                 return _buildAccountOption(
-                  context, ref,
+                  context,
+                  ref,
                   title: account.name,
                   subtitle: getCurrencyName(account.currency, context),
-                  icon: _getIconForType(account.type),
-                  iconColor: _getColorForType(account.type, primaryColor),
+                  icon: AccountUtils.getIconForType(account.type),
+                  iconColor: AccountUtils.getColorForType(account.type, primaryColor),
                   isSelected: isSelected,
                   onTap: () async {
                     if (isIncome) {
@@ -850,41 +921,5 @@ class _DefaultAccountSelector extends ConsumerWidget {
       trailing: isSelected ? Icon(Icons.check, color: primaryColor) : null,
       onTap: onTap,
     );
-  }
-
-  IconData _getIconForType(String type) {
-    switch (type) {
-      case 'cash':
-        return Icons.payments_outlined;
-      case 'bank_card':
-        return Icons.credit_card;
-      case 'credit_card':
-        return Icons.credit_score;
-      case 'alipay':
-        return Icons.currency_yuan;
-      case 'wechat':
-        return Icons.chat;
-      case 'other':
-        return Icons.account_balance_outlined;
-      default:
-        return Icons.account_balance_wallet_outlined;
-    }
-  }
-
-  Color _getColorForType(String type, Color primaryColor) {
-    switch (type) {
-      case 'alipay':
-        return const Color(0xFF1677FF);
-      case 'wechat':
-        return const Color(0xFF07C160);
-      case 'cash':
-        return Colors.orange;
-      case 'bank_card':
-        return const Color(0xFF1890FF);
-      case 'credit_card':
-        return Colors.purple;
-      default:
-        return primaryColor;
-    }
   }
 }

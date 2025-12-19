@@ -1,3 +1,4 @@
+import 'package:beecount/utils/account_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -79,7 +80,8 @@ class DiscoverPage extends ConsumerWidget {
                         Icon(
                           Icons.keyboard_arrow_down,
                           size: 14,
-                          color: BeeTokens.textPrimary(context).withValues(alpha: 0.6),
+                          color: BeeTokens.textPrimary(context)
+                              .withValues(alpha: 0.6),
                         ),
                       ],
                     ),
@@ -202,7 +204,8 @@ class _BudgetCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+  Widget _buildEmptyState(
+      BuildContext context, WidgetRef ref, AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(vertical: 20.0.scaled(context, ref)),
@@ -233,7 +236,8 @@ class _BudgetCard extends ConsumerWidget {
     AppLocalizations l10n,
   ) {
     final budget = overview.totalBudget!;
-    final rate = budget.budget > 0 ? (budget.used / budget.budget).clamp(0.0, 1.0) : 0.0;
+    final rate =
+        budget.budget > 0 ? (budget.used / budget.budget).clamp(0.0, 1.0) : 0.0;
     final progressColor = _getProgressColor(context, rate);
     final hideAmounts = ref.watch(hideAmountsProvider);
 
@@ -453,42 +457,6 @@ class _AccountsCard extends ConsumerWidget {
 
   const _AccountsCard({required this.primaryColor});
 
-  IconData _getIconForType(String type) {
-    switch (type) {
-      case 'cash':
-        return Icons.payments_outlined;
-      case 'bank_card':
-        return Icons.credit_card;
-      case 'credit_card':
-        return Icons.credit_score;
-      case 'alipay':
-        return Icons.currency_yuan;
-      case 'wechat':
-        return Icons.chat;
-      case 'other':
-        return Icons.account_balance_outlined;
-      default:
-        return Icons.account_balance_wallet_outlined;
-    }
-  }
-
-  Color _getColorForType(String type) {
-    switch (type) {
-      case 'alipay':
-        return const Color(0xFF1677FF);
-      case 'wechat':
-        return const Color(0xFF07C160);
-      case 'cash':
-        return Colors.orange;
-      case 'bank_card':
-        return const Color(0xFF1890FF);
-      case 'credit_card':
-        return Colors.purple;
-      default:
-        return Colors.blue;
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -600,7 +568,8 @@ class _AccountsCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+  Widget _buildEmptyState(
+      BuildContext context, WidgetRef ref, AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(vertical: 20.0.scaled(context, ref)),
@@ -697,7 +666,7 @@ class _AccountsCard extends ConsumerWidget {
               final balance = stats?.balance ?? account.initialBalance ?? 0.0;
               return Padding(
                 padding: EdgeInsets.only(right: 10.0.scaled(context, ref)),
-                child: _buildAccountCard(context, ref, account, balance),
+                child: _buildAccountCard(context, ref, account, balance, primaryColor),
               );
             },
           ),
@@ -711,9 +680,10 @@ class _AccountsCard extends ConsumerWidget {
     WidgetRef ref,
     dynamic account,
     double balance,
+    Color primaryColor,
   ) {
     final useCompact = ref.watch(compactAmountProvider);
-    final typeColor = _getColorForType(account.type);
+    final typeColor = AccountUtils.getColorForType(account.type, primaryColor);
 
     return Container(
       width: 140.0.scaled(context, ref),
@@ -744,7 +714,7 @@ class _AccountsCard extends ConsumerWidget {
           Row(
             children: [
               Icon(
-                _getIconForType(account.type),
+                AccountUtils.getIconForType(account.type),
                 size: 16.0.scaled(context, ref),
                 color: Colors.white.withValues(alpha: 0.9),
               ),
@@ -815,7 +785,8 @@ class _QuickActionsCard extends ConsumerWidget {
                   ref,
                   icon: Icons.camera_alt_rounded,
                   label: l10n.discoverQuickCamera,
-                  onTap: () => ImageBillingHelper.openCameraForBilling(context, ref),
+                  onTap: () =>
+                      ImageBillingHelper.openCameraForBilling(context, ref),
                 ),
               ),
               Expanded(
@@ -824,7 +795,8 @@ class _QuickActionsCard extends ConsumerWidget {
                   ref,
                   icon: Icons.photo_library_rounded,
                   label: l10n.discoverQuickAlbum,
-                  onTap: () => ImageBillingHelper.pickImageForBilling(context, ref),
+                  onTap: () =>
+                      ImageBillingHelper.pickImageForBilling(context, ref),
                 ),
               ),
               Expanded(
@@ -833,7 +805,8 @@ class _QuickActionsCard extends ConsumerWidget {
                   ref,
                   icon: Icons.mic_rounded,
                   label: l10n.discoverQuickVoice,
-                  onTap: () => VoiceBillingHelper.startVoiceBilling(context, ref),
+                  onTap: () =>
+                      VoiceBillingHelper.startVoiceBilling(context, ref),
                 ),
               ),
               Expanded(
@@ -862,7 +835,8 @@ class _QuickActionsCard extends ConsumerWidget {
                   label: l10n.discoverCategory,
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const CategoryManagePage()),
+                    MaterialPageRoute(
+                        builder: (_) => const CategoryManagePage()),
                   ),
                 ),
               ),
