@@ -32,7 +32,8 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
     'balance',
     'allanalytics'
   ];
-  String? _lastScope; // 记录上一个scope，用于检测是否需要重建 PageController
+  // PageController 的页面是否正在改变
+  bool _reverseMode = false; // 动态控制是否反转滑动方向
   bool _isPageChanging = false;
 
   @override
@@ -41,7 +42,6 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
     final initialIndex = _typeOptions.indexOf(_type);
     _pageController = PageController(initialPage: initialIndex);
   }
-
 
   @override
   void dispose() {
@@ -269,6 +269,7 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
 
                 setState(() {
                   _type = value;
+                  _reverseMode = true; // 🔄 点击时启用反转模式
                 });
 
                 final index = _typeOptions.indexOf(value);
@@ -280,6 +281,12 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
                 )
                     .then((_) {
                   _isPageChanging = false;
+                  // 动画完成后，关闭反转模式
+                  if (mounted) {
+                    setState(() {
+                      _reverseMode = false;
+                    });
+                  }
                 });
               },
               getLocalizations: (ctx) => AppLocalizations.of(ctx),
@@ -303,6 +310,7 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
                 // ✅ 确保PageController的页面与当前_type状态同步
                 // 当FutureBuilder重建时（例如scope改变），PageController可能需要重新定位到正确的页面
                 WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (_isPageChanging) return;
                   final targetIndex = _typeOptions.indexOf(_type);
                   if (_pageController?.hasClients == true &&
                       _pageController!.page?.round() != targetIndex) {
@@ -314,6 +322,7 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
                 return PageView(
                   key: const PageStorageKey<String>('analytics_page_view'),
                   controller: _pageController,
+                  reverse: _reverseMode, // 🔄 动态反转：点击时true（反向动画），滑动时false（正常方向）
                   onPageChanged: (index) {
                     if (_isPageChanging) return;
                     setState(() {

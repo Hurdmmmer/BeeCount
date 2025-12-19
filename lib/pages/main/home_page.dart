@@ -277,9 +277,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                         borderRadius: BorderRadius.circular(8),
                         onTap: _isJumping ? null : _handleDateSelection,
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text(
+                                textAlign: TextAlign.center,
                                 AppLocalizations.of(context)
                                     .homeYear(month.year),
                                 style: Theme.of(context)
