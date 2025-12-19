@@ -32,9 +32,6 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
     'balance',
     'allanalytics'
   ];
-  // PageController 的页面是否正在改变
-  bool _reverseMode = false; // 动态控制是否反转滑动方向
-  bool _isPageChanging = false;
 
   @override
   void initState() {
@@ -47,6 +44,25 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
   void dispose() {
     _pageController?.dispose();
     super.dispose();
+  }
+
+  // 自定义动画方法（用户推荐方案）
+  // 不使用 reverse，而是通过计算像素位移来模拟拖动效果
+  void _animateTo(int targetIndex) {
+    if (_pageController == null || !_pageController!.hasClients) return;
+
+    final currentPage =
+        _pageController!.page?.round() ?? _pageController!.initialPage;
+
+    final diff = targetIndex - currentPage;
+    if (diff == 0) return;
+
+    final width = MediaQuery.of(context).size.width;
+    _pageController!.animateTo(
+      _pageController!.position.pixels + diff * width,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   // 显示周期选择器
@@ -80,35 +96,12 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final repo = ref.watch(repositoryProvider);
     final ledgerId = ref.watch(currentLedgerIdProvider);
     final selMonth = ref.watch(selectedMonthProvider);
     // 统计刷新 tick：当有新增/编辑/删除时我们会 +1，这里监听以触发重建和重新拉取
     ref.watch(statsRefreshProvider);
 
-    // 时间范围
-    late DateTime start;
-    late DateTime end;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
-    if (_scope == 'day') {
-      start = DateTime(selMonth.year, selMonth.month, 1);
-      final monthEnd = DateTime(selMonth.year, selMonth.month + 1, 1);
-      // 当前月份：只到今天；历史月份：到月末
-      final isCurrentMonth =
-          selMonth.year == now.year && selMonth.month == now.month;
-      end = isCurrentMonth ? today.add(const Duration(days: 1)) : monthEnd;
-    } else if (_scope == 'month') {
-      start = DateTime(selMonth.year, 1, 1);
-      final yearEnd = DateTime(selMonth.year + 1, 1, 1);
-      // 当前年份：只到今天；历史年份：到年末
-      final isCurrentYear = selMonth.year == now.year;
-      end = isCurrentYear ? today.add(const Duration(days: 1)) : yearEnd;
-    } else {
-      start = DateTime(1970, 1, 1);
-      end = today.add(const Duration(days: 1));
-    }
+    // start/end 时间范围计算已移至 analyticsDataProvider 中
 
     return Scaffold(
       backgroundColor: BeeTokens.scaffoldBackground(context),
@@ -265,115 +258,155 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
               onChanged: (value) {
                 if (value == _type) return;
 
-                _isPageChanging = true;
-
-                setState(() {
-                  _type = value;
-                  _reverseMode = true; // 🔄 点击时启用反转模式
-                });
-
                 final index = _typeOptions.indexOf(value);
-                _pageController
-                    ?.animateToPage(
-                  index,
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOutCubic,
-                )
-                    .then((_) {
-                  _isPageChanging = false;
-                  // 动画完成后，关闭反转模式
-                  if (mounted) {
-                    setState(() {
-                      _reverseMode = false;
-                    });
-                  }
-                });
+                _animateTo(index); // ✅ 使用自定义动画方法
+                setState(() => _type = value);
               },
               getLocalizations: (ctx) => AppLocalizations.of(ctx),
             ),
           ),
 
           Expanded(
-            child: FutureBuilder<Map<String, List<dynamic>>>(
-              // ✅ 一次性加载所有分类数据，避免重复查询
-              key: ValueKey('$_scope-${selMonth.year}-${selMonth.month}'),
-              future: _loadAllAnalyticsData(
-                  repo, ledgerId, start, end, _scope, selMonth),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+            child: Builder(builder: (context) {
+              // 构建 provider 参数
+              final params = (
+                ledgerId: ledgerId,
+                scope: _scope,
+                selectedMonth: selMonth,
+              );
 
-                // 获取所有数据
-                final allData = snapshot.data!;
+              // 获取数据（自动触发加载和缓存）
+              final analyticsState = ref.watch(analyticsDataProvider(params));
 
-                // ✅ 确保PageController的页面与当前_type状态同步
-                // 当FutureBuilder重建时（例如scope改变），PageController可能需要重新定位到正确的页面
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (_isPageChanging) return;
-                  final targetIndex = _typeOptions.indexOf(_type);
-                  if (_pageController?.hasClients == true &&
-                      _pageController!.page?.round() != targetIndex) {
-                    _pageController!.jumpToPage(targetIndex);
-                  }
-                });
+              // 获取缓存数据（用于 loading 时显示）
+              final cachedData = ref.watch(lastAnalyticsDataProvider(params));
 
-                // 构建 PageView，每个页面使用对应的数据
-                return PageView(
-                  key: const PageStorageKey<String>('analytics_page_view'),
-                  controller: _pageController,
-                  reverse: _reverseMode, // 🔄 动态反转：点击时true（反向动画），滑动时false（正常方向）
-                  onPageChanged: (index) {
-                    if (_isPageChanging) return;
-                    setState(() {
-                      _type = _typeOptions[index];
-                    });
-                  },
-                  children: [
-                    _buildExpensePage(
-                      context,
-                      ref,
-                      _scope,
-                      _localHeaderDismissed,
-                      allData['expense']!,
-                      start,
-                      end,
-                      selMonth,
-                    ),
-                    _buildIncomePage(
-                      context,
-                      ref,
-                      _scope,
-                      _localHeaderDismissed,
-                      allData['income']!,
-                      start,
-                      end,
-                      selMonth,
-                    ),
-                    _buildBalancePage(
-                      context,
-                      ref,
-                      _scope,
-                      _localHeaderDismissed,
-                      allData['balance']!,
-                      start,
-                      end,
-                      selMonth,
-                    ),
-                    _buildAllAnalyticsPage(
-                      context,
-                      ref,
-                      _scope,
-                      _localHeaderDismissed,
-                      allData['allanalytics']!,
-                      start,
-                      end,
-                      selMonth,
-                    ),
-                  ],
-                );
-              },
-            ),
+              // 处理 loading 状态：优先使用缓存，无缓存时显示 loading
+              final allData = analyticsState.when(
+                data: (data) => data,
+                loading: () => cachedData, // loading 时使用缓存
+                error: (e, s) => cachedData, // 错误时也使用缓存
+              );
+
+              // ✅ 改动1：不再返回loading widget，保持结构稳定
+              // ✅ 改动2：给稳定的空数据占位
+              final effectiveData = allData ??
+                  {
+                    'expense': [
+                      <({int? id, String name, String? icon, double total})>[],
+                      null,
+                      0
+                    ],
+                    'income': [
+                      <({int? id, String name, String? icon, double total})>[],
+                      null,
+                      0
+                    ],
+                    'balance': [
+                      <({int? id, String name, String? icon, double total})>[],
+                      null,
+                      0,
+                      null,
+                      null,
+                      0
+                    ],
+                    'allanalytics': [
+                      <({int? id, String name, String? icon, double total})>[],
+                      null,
+                      0,
+                      null,
+                      null,
+                      0,
+                      null
+                    ],
+                  };
+
+              // 判断是否正在加载（首次加载且无缓存）
+              final isLoading = analyticsState.isLoading && cachedData == null;
+
+              // 时间范围计算（用于传递给构建方法）
+              final now = DateTime.now();
+              final today = DateTime(now.year, now.month, now.day);
+              late DateTime start;
+              late DateTime end;
+              if (_scope == 'day') {
+                start = DateTime(selMonth.year, selMonth.month, 1);
+                final monthEnd = DateTime(selMonth.year, selMonth.month + 1, 1);
+                final isCurrentMonth =
+                    selMonth.year == now.year && selMonth.month == now.month;
+                end = isCurrentMonth
+                    ? today.add(const Duration(days: 1))
+                    : monthEnd;
+              } else if (_scope == 'month') {
+                start = DateTime(selMonth.year, 1, 1);
+                final yearEnd = DateTime(selMonth.year + 1, 1, 1);
+                final isCurrentYear = selMonth.year == now.year;
+                end = isCurrentYear
+                    ? today.add(const Duration(days: 1))
+                    : yearEnd;
+              } else {
+                start = DateTime(1970, 1, 1);
+                end = today.add(const Duration(days: 1));
+              }
+
+              // 构建 PageView，每个页面使用对应的数据
+              return PageView(
+                key: const PageStorageKey<String>('analytics_page_view'),
+                controller: _pageController,
+                onPageChanged: (index) {
+                  setState(() {
+                    _type = _typeOptions[index];
+                  });
+                },
+                children: [
+                  // ✅ 改动3：传递isLoading状态到页面构建方法
+                  _buildExpensePage(
+                    context,
+                    ref,
+                    _scope,
+                    _localHeaderDismissed,
+                    effectiveData['expense']!,
+                    start,
+                    end,
+                    selMonth,
+                    isLoading,
+                  ),
+                  _buildIncomePage(
+                    context,
+                    ref,
+                    _scope,
+                    _localHeaderDismissed,
+                    effectiveData['income']!,
+                    start,
+                    end,
+                    selMonth,
+                    isLoading,
+                  ),
+                  _buildBalancePage(
+                    context,
+                    ref,
+                    _scope,
+                    _localHeaderDismissed,
+                    effectiveData['balance']!,
+                    start,
+                    end,
+                    selMonth,
+                    isLoading,
+                  ),
+                  _buildAllAnalyticsPage(
+                    context,
+                    ref,
+                    _scope,
+                    _localHeaderDismissed,
+                    effectiveData['allanalytics']!,
+                    start,
+                    end,
+                    selMonth,
+                    isLoading,
+                  ),
+                ],
+              );
+            }),
           )
         ],
       ),
@@ -614,6 +647,7 @@ Widget _buildExpensePage(
   DateTime start,
   DateTime end,
   DateTime selMonth,
+  bool isLoading, // ✅ 添加loading参数
 ) {
   // 解析数据
   final catData =
@@ -622,20 +656,24 @@ Widget _buildExpensePage(
   final txCount = data[2] as int;
   final sum = catData.fold<double>(0, (a, b) => a + b.total);
 
-  // 构建页面内容
-  return _buildPageContent(
-    context,
-    ref,
-    pageType: 'expense',
-    scope: scope,
-    localHeaderDismissed: localHeaderDismissed,
-    seriesRaw: seriesRaw,
-    catData: catData,
-    txCount: txCount,
-    sum: sum,
-    start: start,
-    end: end,
-    selMonth: selMonth,
+  // 构建页面内容，使用稳定的key避免重建
+  return KeyedSubtree(
+    key: const ValueKey('expense_page'),
+    child: _buildPageContent(
+      context,
+      ref,
+      pageType: 'expense',
+      scope: scope,
+      localHeaderDismissed: localHeaderDismissed,
+      seriesRaw: seriesRaw,
+      catData: catData,
+      txCount: txCount,
+      sum: sum,
+      start: start,
+      end: end,
+      selMonth: selMonth,
+      isLoading: isLoading, // ✅ 传递loading状态
+    ),
   );
 }
 
@@ -650,6 +688,7 @@ Widget _buildIncomePage(
   DateTime start,
   DateTime end,
   DateTime selMonth,
+  bool isLoading, // ✅ 添加loading参数
 ) {
   // 解析数据
   final catData =
@@ -658,20 +697,24 @@ Widget _buildIncomePage(
   final txCount = data[2] as int;
   final sum = catData.fold<double>(0, (a, b) => a + b.total);
 
-  // 构建页面内容
-  return _buildPageContent(
-    context,
-    ref,
-    pageType: 'income',
-    scope: scope,
-    localHeaderDismissed: localHeaderDismissed,
-    seriesRaw: seriesRaw,
-    catData: catData,
-    txCount: txCount,
-    sum: sum,
-    start: start,
-    end: end,
-    selMonth: selMonth,
+  // 构建页面内容，使用稳定的key避免重建
+  return KeyedSubtree(
+    key: const ValueKey('income_page'),
+    child: _buildPageContent(
+      context,
+      ref,
+      pageType: 'income',
+      scope: scope,
+      localHeaderDismissed: localHeaderDismissed,
+      seriesRaw: seriesRaw,
+      catData: catData,
+      txCount: txCount,
+      sum: sum,
+      start: start,
+      end: end,
+      selMonth: selMonth,
+      isLoading: isLoading, // ✅ 传递loading状态
+    ),
   );
 }
 
@@ -686,6 +729,7 @@ Widget _buildBalancePage(
   DateTime start,
   DateTime end,
   DateTime selMonth,
+  bool isLoading, // ✅ 添加loading参数
 ) {
   // 解析结余数据
   final catData =
@@ -702,24 +746,28 @@ Widget _buildBalancePage(
   final expenseSum = _getSumFromSeries(expenseData);
   final sum = incomeSum - expenseSum;
 
-  // 构建页面内容
-  return _buildPageContent(
-    context,
-    ref,
-    pageType: 'balance',
-    scope: scope,
-    localHeaderDismissed: localHeaderDismissed,
-    seriesRaw: seriesRaw,
-    catData: catData,
-    txCount: txCount,
-    sum: sum,
-    start: start,
-    end: end,
-    selMonth: selMonth,
-    incomeSeriesData: incomeData,
-    expenseSeriesData: expenseData,
-    incomeSum: incomeSum,
-    expenseSum: expenseSum,
+  // 构建页面内容，使用稳定的key避免重建
+  return KeyedSubtree(
+    key: const ValueKey('balance_page'),
+    child: _buildPageContent(
+      context,
+      ref,
+      pageType: 'balance',
+      scope: scope,
+      localHeaderDismissed: localHeaderDismissed,
+      seriesRaw: seriesRaw,
+      catData: catData,
+      txCount: txCount,
+      sum: sum,
+      start: start,
+      end: end,
+      selMonth: selMonth,
+      incomeSeriesData: incomeData,
+      expenseSeriesData: expenseData,
+      incomeSum: incomeSum,
+      expenseSum: expenseSum,
+      isLoading: isLoading, // ✅ 传递loading状态
+    ),
   );
 }
 
@@ -734,6 +782,7 @@ Widget _buildAllAnalyticsPage(
   DateTime start,
   DateTime end,
   DateTime selMonth,
+  bool isLoading, // ✅ 添加loading参数
 ) {
   // 解析对比数据
   final incomeSeriesData = data[3];
@@ -769,26 +818,30 @@ Widget _buildAllAnalyticsPage(
   }();
   final sum = incomeSum + expenseSum; // 用于空数据判断
 
-  // 构建页面内容
-  return _buildPageContent(
-    context,
-    ref,
-    pageType: 'allanalytics',
-    scope: scope,
-    localHeaderDismissed: localHeaderDismissed,
-    seriesRaw: seriesRaw,
-    catData: catData,
-    txCount: txCount,
-    sum: sum,
-    start: start,
-    end: end,
-    selMonth: selMonth,
-    incomeSeriesData: incomeSeriesData,
-    expenseSeriesData: expenseSeriesData,
-    incomeSum: incomeSum,
-    expenseSum: expenseSum,
-    debtSeriesData: debtSeriesData, // ✨ 传递负债数据
-    debtSum: debtSum, // ✨ 传递负债总额
+  // 构建页面内容，使用稳定的key避免重建
+  return KeyedSubtree(
+    key: const ValueKey('allanalytics_page'),
+    child: _buildPageContent(
+      context,
+      ref,
+      pageType: 'allanalytics',
+      scope: scope,
+      localHeaderDismissed: localHeaderDismissed,
+      seriesRaw: seriesRaw,
+      catData: catData,
+      txCount: txCount,
+      sum: sum,
+      start: start,
+      end: end,
+      selMonth: selMonth,
+      incomeSeriesData: incomeSeriesData,
+      expenseSeriesData: expenseSeriesData,
+      incomeSum: incomeSum,
+      expenseSum: expenseSum,
+      debtSeriesData: debtSeriesData, // ✨ 传递负债数据
+      debtSum: debtSum, // ✨ 传递负债总额
+      isLoading: isLoading, // ✅ 传递loading状态
+    ),
   );
 }
 
@@ -828,6 +881,7 @@ Widget _buildPageContent(
   double? expenseSum,
   dynamic debtSeriesData, // ✨ 负债序列数据
   double? debtSum, // ✨ 负债总额
+  bool isLoading = false, // ✅ 添加loading参数，默认为false
 }) {
   final now = DateTime.now();
 
@@ -847,6 +901,16 @@ Widget _buildPageContent(
 
   final vals = valuesOnly();
   final allZero = vals.isEmpty || vals.every((v) => v == 0);
+
+  // ✅ 优先处理loading状态，避免显示空数据提示闪烁
+  if (isLoading) {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(40),
+        child: CircularProgressIndicator(),
+      ),
+    );
+  }
 
   // 空数据状态判断
   // ✨ allanalytics页面：如果有负债数据，即使收支为0也要显示
@@ -885,10 +949,8 @@ Widget _buildPageContent(
       return seriesRaw;
     }
     if (seriesRaw is List<({DateTime month, double total})>) {
-      final isCurrentYear = selMonth.year == now.year;
-      if (isCurrentYear) {
-        return seriesRaw.where((e) => e.month.month <= now.month).toList();
-      }
+      // ✅ 月视图：显示全年12个月，包括当前月份12月
+      // 不进行过滤，数据库返回什么就显示什么
       return seriesRaw;
     }
     if (seriesRaw is List<({int year, double total})>) {
@@ -1025,9 +1087,10 @@ Widget _buildPageContent(
     final today = DateTime.now();
     if (today.year == selMonth.year && today.month == selMonth.month) {
       highlightIndex = today.day - 1;
-      if (highlightIndex >= 0 && highlightIndex < xLabels.length) {
-        xLabels[highlightIndex] = AppLocalizations.of(context).analyticsToday;
-      }
+      // 保留日期数字，不替换为 "今天" 文本
+      // if (highlightIndex >= 0 && highlightIndex < xLabels.length) {
+      //   xLabels[highlightIndex] = AppLocalizations.of(context).analyticsToday;
+      // }
     }
   }
 
@@ -1051,202 +1114,216 @@ Widget _buildPageContent(
 
   // 构建UI
   return ListView(
+    key: PageStorageKey<String>('analytics_content_$pageType'),
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     children: [
-      // 汇总信息卡片
-      SectionCard(
-        margin: EdgeInsets.zero,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        child: AnalyticsSummary(
-          scope: scope,
-          isExpense: pageType == 'expense',
-          isBalance: pageType == 'balance',
-          isSummary: pageType == 'allanalytics',
-          total: sum,
-          avg: _computeAverage(filteredSeriesRaw, scope),
-          txCount:
-              pageType == 'expense' || pageType == 'income' ? txCount : null,
-          expenseTotal: pageType == 'allanalytics' ? (expenseSum ?? 0) : null,
-          incomeTotal: pageType == 'allanalytics' ? (incomeSum ?? 0) : null,
-          expenseAvg: pageType == 'allanalytics'
-              ? _computeAverage(expenseSeriesData, scope)
-              : null,
-          incomeAvg: pageType == 'allanalytics'
-              ? _computeAverage(incomeSeriesData, scope)
-              : null,
-          expenseColor: Colors.red.shade600,
-          incomeColor: Colors.green,
-        ),
-      ),
-      const SizedBox(height: 10),
-
-      // 图表卡片
-      SectionCard(
-        margin: EdgeInsets.zero,
-        padding: const EdgeInsets.all(16),
-        child: SizedBox(
-          height: 240,
-          child: LineChart(
-            values: values,
-            secondaryValues: secondaryValues,
-            secondaryColor: pageType == 'allanalytics' ? Colors.green : null,
-            xLabels: xLabels,
-            highlightIndex: highlightIndex,
-            hideAmounts: hide,
-            themeColor: themeColor,
-            lineWidth: BeeChartTokens.lineWidth,
-            dotRadius: BeeChartTokens.dotRadius,
-            cornerRadius: BeeChartTokens.cornerRadius,
-            xLabelFontSize: BeeChartTokens.xLabelFontSize,
-            yLabelFontSize: BeeChartTokens.yLabelFontSize,
-            onlyShowChangingAnnotations: pageType == 'balance',
-            showHint: false,
-            whiteBg: !BeeTokens.isDark(context),
-            isDark: BeeTokens.isDark(context),
-            showGrid: false,
-            showDots: true,
-            annotate: true,
+      // ✅ 在ListView内部显示loading状态，避免替换整个widget
+      if (isLoading)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 40),
+          child: Center(child: CircularProgressIndicator()),
+        )
+      // 只有非loading时才显示数据
+      else ...[
+        // 汇总信息卡片
+        SectionCard(
+          margin: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: AnalyticsSummary(
+            scope: scope,
+            isExpense: pageType == 'expense',
+            isBalance: pageType == 'balance',
+            isSummary: pageType == 'allanalytics',
+            total: sum,
+            avg: _computeAverage(filteredSeriesRaw, scope),
+            txCount:
+                pageType == 'expense' || pageType == 'income' ? txCount : null,
+            expenseTotal: pageType == 'allanalytics' ? (expenseSum ?? 0) : null,
+            incomeTotal: pageType == 'allanalytics' ? (incomeSum ?? 0) : null,
+            expenseAvg: pageType == 'allanalytics'
+                ? _computeAverage(expenseSeriesData, scope)
+                : null,
+            incomeAvg: pageType == 'allanalytics'
+                ? _computeAverage(incomeSeriesData, scope)
+                : null,
+            expenseColor: Colors.red.shade600,
+            incomeColor: Colors.green,
           ),
         ),
-      ),
+        const SizedBox(height: 10),
 
-      const SizedBox(height: 10),
-
-      // ✨ 负债图表（仅在全部页面显示）
-      if (pageType == 'allanalytics' &&
-          debtSeriesData != null &&
-          (debtSum ?? 0) > 0) ...[
-        // 标题
-        Row(
-          children: [
-            Text(
-              '负债',
-              style: BeeTextTokens.title(context),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-
-        // 负债图表
+        // 图表卡片
         SectionCard(
           margin: EdgeInsets.zero,
           padding: const EdgeInsets.all(16),
           child: SizedBox(
             height: 240,
-            child: () {
-              // 转换负债数据为图表数值数组
-              final debtValues = () {
-                if (debtSeriesData is List<({DateTime day, double total})>) {
-                  // 过滤当前时间之前的数据
-                  return (debtSeriesData
-                          as List<({DateTime day, double total})>)
-                      .map((e) => e.total)
-                      .toList();
-                } else if (debtSeriesData
-                    is List<({DateTime month, double total})>) {
-                  final isCurrentYear = selMonth.year == now.year;
-                  final filtered = isCurrentYear
-                      ? (debtSeriesData
-                              as List<({DateTime month, double total})>)
-                          .where((e) => e.month.month <= now.month)
-                          .toList()
-                      : debtSeriesData;
-                  return filtered.map((e) => e.total).toList();
-                } else if (debtSeriesData is List<({int year, double total})>) {
-                  final filtered =
-                      (debtSeriesData as List<({int year, double total})>)
-                          .where((e) => e.year <= now.year)
-                          .toList();
-                  return filtered.map((e) => e.total).toList();
-                }
-                return <double>[];
-              }();
-
-              // X轴标签（与收支图表相同）
-              final debtXLabels = xLabels;
-
-              // ✨ 计算固定Y轴最大值（负债的1.4倍），使负债线显示在约71%高度
-              final maxDebt = debtValues.isEmpty
-                  ? 0.0
-                  : debtValues.reduce((a, b) => a > b ? a : b);
-              final fixedMaxY = maxDebt * 1.4;
-
-              // ✨ 使用DebtLineChart，传递fixedMaxY参数固定Y轴范围
-              // 不添加虚拟数据点，避免左右留白问题
-              return DebtLineChart(
-                values: debtValues, // 直接使用原始数据
-                xLabels: debtXLabels, // 直接使用原始标签
-                highlightIndex: highlightIndex,
-                hideAmounts: hide,
-                themeColor: Theme.of(context).colorScheme.primary,
-                lineWidth: BeeChartTokens.lineWidth,
-                dotRadius: BeeChartTokens.dotRadius,
-                cornerRadius: BeeChartTokens.cornerRadius,
-                xLabelFontSize: BeeChartTokens.xLabelFontSize,
-                yLabelFontSize: BeeChartTokens.yLabelFontSize,
-                whiteBg: !BeeTokens.isDark(context),
-                isDark: BeeTokens.isDark(context),
-                showGrid: false,
-                showDots: true,
-                annotate: true,
-                onlyShowChangingAnnotations: true,
-                edgePointsToHide: 0, // 不需要隐藏边缘点
-                fixedMaxY: fixedMaxY, // 固定Y轴最大值
-              );
-            }(),
-          ),
-        ),
-        const SizedBox(height: 10),
-      ],
-
-      // 分类排行标题和内容
-      if (pageType != 'balance' && pageType != 'allanalytics')
-        Row(
-          children: [
-            Text(
-              AppLocalizations.of(context).analyticsCategoryRanking,
-              style: BeeTextTokens.title(context),
+            child: LineChart(
+              values: values,
+              secondaryValues: secondaryValues,
+              secondaryColor: pageType == 'allanalytics' ? Colors.green : null,
+              xLabels: xLabels,
+              highlightIndex: highlightIndex,
+              hideAmounts: hide,
+              themeColor: themeColor,
+              lineWidth: BeeChartTokens.lineWidth,
+              dotRadius: BeeChartTokens.dotRadius,
+              cornerRadius: BeeChartTokens.cornerRadius,
+              xLabelFontSize: BeeChartTokens.xLabelFontSize,
+              yLabelFontSize: BeeChartTokens.yLabelFontSize,
+              onlyShowChangingAnnotations: pageType == 'balance',
+              showHint: false,
+              whiteBg: !BeeTokens.isDark(context),
+              isDark: BeeTokens.isDark(context),
+              showGrid: false,
+              showDots: true,
+              annotate: true,
             ),
-            const Spacer(),
-            if (!headerDismissed)
-              InkWell(
-                onTap: () async {
-                  final setter = ref.read(analyticsHintsSetterProvider);
-                  await setter.dismissHeader();
-                  // Note: Widget will rebuild with new provider value
-                },
-                child: Row(
-                  children: [
-                    Icon(Icons.swipe,
-                        size: 14, color: BeeTokens.textSecondary(context)),
-                    const SizedBox(width: 4),
-                    Text(AppLocalizations.of(context).analyticsSwipeToSwitch,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: BeeTokens.textSecondary(context))),
-                    const SizedBox(width: 4),
-                    Icon(Icons.close,
-                        size: 14, color: BeeTokens.textTertiary(context)),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      if (pageType != 'balance' && pageType != 'allanalytics')
-        const SizedBox(height: 8),
-      if (pageType != 'balance' && pageType != 'allanalytics')
-        for (final item in catData)
-          CategoryRankRow(
-            categoryId: item.id,
-            name: item.name,
-            iconName: item.icon,
-            value: item.total,
-            percent: sum == 0 ? 0 : item.total / sum,
-            color: themeColor,
-            start: start,
-            end: end,
-            scope: scope,
-            selMonth: selMonth,
           ),
+        ),
+
+        const SizedBox(height: 10),
+
+        // ✨ 负债图表（仅在全部页面显示）
+        if (pageType == 'allanalytics' &&
+            debtSeriesData != null &&
+            (debtSum ?? 0) > 0) ...[
+          // 标题
+          Row(
+            children: [
+              Text(
+                '负债',
+                style: BeeTextTokens.title(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // 负债图表
+          SectionCard(
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.all(16),
+            child: SizedBox(
+              height: 240,
+              child: () {
+                // 转换负债数据为图表数值数组
+                final debtValues = () {
+                  if (debtSeriesData is List<({DateTime day, double total})>) {
+                    // 过滤当前时间之前的数据
+                    return (debtSeriesData
+                            as List<({DateTime day, double total})>)
+                        .map((e) => e.total)
+                        .toList();
+                  } else if (debtSeriesData
+                      is List<({DateTime month, double total})>) {
+                    final isCurrentYear = selMonth.year == now.year;
+                    final filtered = isCurrentYear
+                        ? (debtSeriesData
+                                as List<({DateTime month, double total})>)
+                            .where((e) => e.month.month <= now.month)
+                            .toList()
+                        : debtSeriesData;
+                    return filtered.map((e) => e.total).toList();
+                  } else if (debtSeriesData
+                      is List<({int year, double total})>) {
+                    final filtered =
+                        (debtSeriesData as List<({int year, double total})>)
+                            .where((e) => e.year <= now.year)
+                            .toList();
+                    return filtered.map((e) => e.total).toList();
+                  }
+                  return <double>[];
+                }();
+
+                // X轴标签（与收支图表相同）
+                final debtXLabels = xLabels;
+
+                // ✨ 计算固定Y轴最大值（负债的1.4倍），使负债线显示在约71%高度
+                final maxDebt = debtValues.isEmpty
+                    ? 0.0
+                    : debtValues.reduce((a, b) => a > b ? a : b);
+                final fixedMaxY = maxDebt * 1.4;
+
+                // ✨ 使用DebtLineChart，传递fixedMaxY参数固定Y轴范围
+                // 不添加虚拟数据点，避免左右留白问题
+                return DebtLineChart(
+                  values: debtValues, // 直接使用原始数据
+                  xLabels: debtXLabels, // 直接使用原始标签
+                  highlightIndex: highlightIndex,
+                  hideAmounts: hide,
+                  themeColor: Theme.of(context).colorScheme.primary,
+                  lineWidth: BeeChartTokens.lineWidth,
+                  dotRadius: BeeChartTokens.dotRadius,
+                  cornerRadius: BeeChartTokens.cornerRadius,
+                  xLabelFontSize: BeeChartTokens.xLabelFontSize,
+                  yLabelFontSize: BeeChartTokens.yLabelFontSize,
+                  whiteBg: !BeeTokens.isDark(context),
+                  isDark: BeeTokens.isDark(context),
+                  showGrid: false,
+                  showDots: true,
+                  annotate: true,
+                  onlyShowChangingAnnotations: true,
+                  edgePointsToHide: 0, // 不需要隐藏边缘点
+                  fixedMaxY: fixedMaxY, // 固定Y轴最大值
+                );
+              }(),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+
+        // 分类排行标题和内容
+        if (pageType != 'balance' && pageType != 'allanalytics')
+          Row(
+            children: [
+              Text(
+                AppLocalizations.of(context).analyticsCategoryRanking,
+                style: BeeTextTokens.title(context),
+              ),
+              const Spacer(),
+              if (!headerDismissed)
+                InkWell(
+                  onTap: () async {
+                    final setter = ref.read(analyticsHintsSetterProvider);
+                    await setter.dismissHeader();
+                    // Note: Widget will rebuild with new provider value
+                  },
+                  child: Row(
+                    children: [
+                      Icon(Icons.swipe,
+                          size: 14, color: BeeTokens.textSecondary(context)),
+                      const SizedBox(width: 4),
+                      Text(AppLocalizations.of(context).analyticsSwipeToSwitch,
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelSmall
+                              ?.copyWith(
+                                  color: BeeTokens.textSecondary(context))),
+                      const SizedBox(width: 4),
+                      Icon(Icons.close,
+                          size: 14, color: BeeTokens.textTertiary(context)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        if (pageType != 'balance' && pageType != 'allanalytics')
+          const SizedBox(height: 8),
+        if (pageType != 'balance' && pageType != 'allanalytics')
+          for (final item in catData)
+            CategoryRankRow(
+              categoryId: item.id,
+              name: item.name,
+              iconName: item.icon,
+              value: item.total,
+              percent: sum == 0 ? 0 : item.total / sum,
+              color: themeColor,
+              start: start,
+              end: end,
+              scope: scope,
+              selMonth: selMonth,
+            ),
+      ], // ✅ 结束else分支
     ],
   );
 }

@@ -680,6 +680,9 @@ class _LinePainter extends CustomPainter {
       final n = xLabels.length;
       int step = (n / 8).ceil();
       if (step < 1) step = 1;
+
+      // ✅ 修复：确保最后一个标签（如12月）总是显示
+      final lastIndex = n - 1;
       for (int i = 0; i < n; i += step) {
         final lbl = xLabels[i];
         final tp = TextPainter(
@@ -691,6 +694,23 @@ class _LinePainter extends CustomPainter {
           textDirection: TextDirection.ltr,
         )..layout(maxWidth: 60);
         final dxi = (i / (n - 1).clamp(1, 999)) * (size.width - 24) + 12;
+        tp.paint(
+            canvas, Offset(dxi - tp.width / 2, size.height - tp.height - 2));
+      }
+
+      // ✅ 如果最后一个索引没有被step覆盖，单独绘制它
+      if (lastIndex % step != 0) {
+        final lbl = xLabels[lastIndex];
+        final tp = TextPainter(
+          text: TextSpan(
+              text: lbl,
+              style: (highlightIndex != null && lastIndex == highlightIndex)
+                  ? hiStyle
+                  : baseStyle),
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: 60);
+        final dxi =
+            (lastIndex / (n - 1).clamp(1, 999)) * (size.width - 24) + 12;
         tp.paint(
             canvas, Offset(dxi - tp.width / 2, size.height - tp.height - 2));
       }
