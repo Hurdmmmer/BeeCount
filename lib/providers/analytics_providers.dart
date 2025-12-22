@@ -51,9 +51,6 @@ final analyticsDataProvider = FutureProvider.family
     end = today.add(const Duration(days: 1));
   }
 
-  // ✅ 添加最小loading时间，确保用户能看到loading状态
-  final startTime = DateTime.now();
-
   // 加载所有数据（复用原有的 _loadAllAnalyticsData 逻辑）
   final data = await _loadAllAnalyticsData(
     repo,
@@ -63,12 +60,6 @@ final analyticsDataProvider = FutureProvider.family
     params.scope,
     selMonth,
   );
-
-  // ✅ 确保至少显示400ms的loading动画
-  final elapsed = DateTime.now().difference(startTime).inMilliseconds;
-  if (elapsed < 100) {
-    await Future.delayed(Duration(milliseconds: 100 - elapsed));
-  }
 
   // 写入最近一次成功值，供 UI 在刷新期间显示旧值
   ref.read(lastAnalyticsDataProvider(params).notifier).state = data;

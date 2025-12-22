@@ -38,6 +38,29 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
     super.initState();
     final initialIndex = _typeOptions.indexOf(_type);
     _pageController = PageController(initialPage: initialIndex);
+
+    // ✅ 预加载所有3个scope的数据，确保切换时不需要重新加载
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ledgerId = ref.read(currentLedgerIdProvider);
+      final selMonth = ref.read(selectedMonthProvider);
+
+      // 预加载日/月/年三个视图的数据
+      ref.read(analyticsDataProvider((
+        ledgerId: ledgerId,
+        scope: 'day',
+        selectedMonth: selMonth,
+      )));
+      ref.read(analyticsDataProvider((
+        ledgerId: ledgerId,
+        scope: 'month',
+        selectedMonth: selMonth,
+      )));
+      ref.read(analyticsDataProvider((
+        ledgerId: ledgerId,
+        scope: 'year',
+        selectedMonth: selMonth,
+      )));
+    });
   }
 
   @override
@@ -1286,7 +1309,8 @@ Widget _buildPageContent(
                   onTap: () async {
                     final setter = ref.read(analyticsHintsSetterProvider);
                     await setter.dismissHeader();
-                    // Note: Widget will rebuild with new provider value
+                    // 刷新provider以触发UI重建
+                    ref.invalidate(analyticsHeaderHintDismissedProvider);
                   },
                   child: Row(
                     children: [

@@ -333,7 +333,8 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
                               if (value != null && value.trim().isNotEmpty) {
                                 final parsed = double.tryParse(value.trim());
                                 if (parsed == null) {
-                                  return AppLocalizations.of(context).accountInitialBalanceInvalid;
+                                  return AppLocalizations.of(context)
+                                      .accountInitialBalanceInvalid;
                                 }
                               }
                               return null;
@@ -501,6 +502,16 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
       // 触发账本同步(后台异步,不阻塞页面关闭)
       if (mounted) {
         handleLocalChange(ref, ledgerId: widget.ledgerId, background: true);
+
+        // v1.15.0: 刷新全局统计数据,确保修改初始金额后图表和统计数据能动态更新
+        ref.invalidate(allAccountStatsProvider);
+        ref.invalidate(allAccountsTotalStatsProvider);
+        ref.invalidate(statsRefreshProvider);
+
+        // 刷新分析数据provider，确保负债图表等也能更新
+        // 注意：analyticsDataProvider 是 family provider，需要刷新所有实例
+        ref.read(statsRefreshProvider.notifier).state++;
+
         Navigator.of(context).pop(true);
       }
     } catch (e) {
@@ -577,6 +588,15 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage> {
       // 触发账本同步(后台异步,不阻塞页面关闭)
       if (mounted) {
         handleLocalChange(ref, ledgerId: widget.ledgerId, background: true);
+
+        // v1.15.0: 刷新全局统计数据
+        ref.invalidate(allAccountStatsProvider);
+        ref.invalidate(allAccountsTotalStatsProvider);
+        ref.invalidate(statsRefreshProvider);
+
+        // 刷新分析数据provider，确保负债图表等也能更新
+        ref.read(statsRefreshProvider.notifier).state++;
+
         Navigator.of(context).pop(true);
       }
     } catch (e) {
