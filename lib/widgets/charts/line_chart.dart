@@ -23,6 +23,9 @@ class LineChart extends StatelessWidget {
   final bool hideAmounts; // 是否隐藏金额
   final Color themeColor;
   final bool onlyShowChangingAnnotations; // 是否只在值变化时显示标注（结余页面优化）
+  // Y轴范围固定参数（用于动画时保持Y轴稳定）
+  final double? fixedMinValue;
+  final double? fixedMaxValue;
   // 令牌化参数
   final double lineWidth;
   final double dotRadius;
@@ -51,6 +54,8 @@ class LineChart extends StatelessWidget {
     this.annotate = true,
     this.hideAmounts = false,
     required this.themeColor,
+    this.fixedMinValue,
+    this.fixedMaxValue,
     this.lineWidth = 2.0,
     this.dotRadius = 2.5,
     this.cornerRadius = 12,
@@ -96,6 +101,8 @@ class LineChart extends StatelessWidget {
               annotate: annotate,
               hideAmounts: hideAmounts,
               themeColor: themeColor,
+              fixedMinValue: fixedMinValue,
+              fixedMaxValue: fixedMaxValue,
               lineWidth: lineWidth,
               dotRadius: dotRadius,
               cornerRadius: cornerRadius,
@@ -228,6 +235,8 @@ class _LinePainter extends CustomPainter {
   final bool annotate;
   final bool hideAmounts;
   final Color themeColor;
+  final double? fixedMinValue;
+  final double? fixedMaxValue;
   final double lineWidth;
   final double dotRadius;
   final double cornerRadius;
@@ -248,6 +257,8 @@ class _LinePainter extends CustomPainter {
     required this.annotate,
     required this.hideAmounts,
     required this.themeColor,
+    this.fixedMinValue,
+    this.fixedMaxValue,
     this.lineWidth = 2.0,
     this.dotRadius = 2.5,
     this.cornerRadius = 12,
@@ -295,8 +306,10 @@ class _LinePainter extends CustomPainter {
       allValues.addAll(secondaryValues!);
     }
 
-    final maxV = allValues.isEmpty ? 0.0 : allValues.reduce(math.max);
-    final minV = allValues.isEmpty ? 0.0 : allValues.reduce(math.min);
+    final maxV =
+        fixedMaxValue ?? (allValues.isEmpty ? 0.0 : allValues.reduce(math.max));
+    final minV =
+        fixedMinValue ?? (allValues.isEmpty ? 0.0 : allValues.reduce(math.min));
 
     // 计算主线非零值的平均值，用于平均线绘制
     final nonZeroVals = values.where((v) => v != 0).toList();
@@ -813,6 +826,7 @@ class DebtLineChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
+      size: Size.infinite,
       painter: _DebtLinePainter(
         values: values,
         xLabels: xLabels,

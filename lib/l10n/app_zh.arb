@@ -239,6 +239,10 @@
   "analyticsSwipeToSwitch": "横滑切换",
   "analyticsAllYears": "全部年份",
   "analyticsToday": "今天",
+  "analyticsViewModeList": "列表",
+  "analyticsViewModeChart": "图表",
+  "analyticsNoData": "暂无数据",
+  "categoryDetailNoCategoryId": "无效的分类ID",
   "splashAppName": "蜜蜂记账",
   "splashSlogan": "一笔一蜜",
   "splashSecurityTitle": "开源数据安全",
@@ -515,6 +519,7 @@
   "categoryParentRequired": "请选择父分类",
   "categoryParentRequiredTitle": "错误",
   "categoryExpenseList": "餐饮-交通-购物-娱乐-居家-家庭-通讯-水电-住房-医疗-教育-宠物-运动-数码-旅行-烟酒-母婴-美容-维修-社交-学习-汽车-打车-地铁-外卖-物业-停车-捐赠-礼金-纳税-饮料-服装-零食-红包-水果-游戏-书-爱人-装修-日用品-彩票-股票-社保-快递-工作",
+  "categoryTransferList": "还款",
   "categoryIncomeList": "工资-理财-红包-奖金-报销-兼职-礼金-利息-退款-投资收益-二手转卖-社会保障-退税退费-公积金",
   "categoryExpenseDining": "餐饮-早餐-午餐-晚餐-美团外卖-饿了么外卖-京东外卖-餐厅-美食",
   "categoryExpenseSnacks": "零食-饼干-薯片-糖果-巧克力-坚果",
@@ -1942,5 +1947,8 @@
   "amount": "金额",
   "newAccount": "新建账户",
   "accountInitialBalanceInvalid": "请输入有效的金额",
-  "analyticsTransactionCount": "笔数"
+  "analyticsTransactionCount": "笔数",
+  "debt": "负债",
+  "transferDebtAccountRepaid": "该借贷账户已还清，无需继续转账",
+  "transferLoanError": "转账金额不能大于欠款金额"
 }

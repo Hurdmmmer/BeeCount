@@ -93,6 +93,39 @@ class _TransferFormState extends ConsumerState<TransferForm> {
     }
   }
 
+  /// 当转入账户改变时触发 - 如果选择债务账户，自动选择还款分类
+  Future<void> _onToAccountChanged() async {
+    if (_toAccountId == null) return;
+
+    final repo = ref.read(repositoryProvider);
+    final toAccount = await repo.getAccount(_toAccountId!);
+
+    if (toAccount == null) return;
+
+    // 如果转入账户是借贷或信用卡账户，自动选择还款分类
+    if (toAccount.type == 'loan' || toAccount.type == 'credit_card') {
+      await _selectRepaymentCategoryIfExists();
+    }
+  }
+
+  /// 自动选择还款分类（如果存在）
+  Future<void> _selectRepaymentCategoryIfExists() async {
+    final repo = ref.read(repositoryProvider);
+    final categories = await repo.getTopLevelCategories('transfer');
+
+    // 查找还款分类（支持三种语言）
+    for (final category in categories) {
+      if (category.name == '还款' ||
+          category.name == '還款' ||
+          category.name == 'Repayment') {
+        setState(() {
+          _categoryId = category.id;
+        });
+        return;
+      }
+    }
+  }
+
   // 检查两个账户是否是相同币种
   Future<bool> _checkSameCurrency() async {
     // 转出账户必须存在
@@ -142,6 +175,28 @@ class _TransferFormState extends ConsumerState<TransferForm> {
         ledgerId: ledgerId,
         onSubmit: (result) async {
           try {
+            // ✅ 检查借贷账户还款金额是否超额
+            if (_toAccountId != null) {
+              final repo = ref.read(repositoryProvider);
+              final toAccount = await repo.getAccount(_toAccountId!);
+              // 只对借贷账户检查
+              if (toAccount?.type == 'loan') {
+                // ✅ 使用getAccountBalance，包含initialBalance
+                final balance = await repo.getAccountBalance(_toAccountId!);
+
+                // ✅ 检查context是否还mounted
+                if (!context.mounted) return;
+
+                // balance是负数（如-100），result.amount是正数还款金额
+                // 如果还款后会导致余额为正，则拒绝
+                if (balance + result.amount > 0) {
+                  showToast(context, l10n.transferLoanError);
+                  Navigator.of(context).pop();
+                  return;
+                }
+              }
+            }
+
             if (widget.editingTransactionId != null) {
               // 编辑模式：更新现有转账记录
               await repo.updateTransaction(
@@ -208,7 +263,8 @@ class _TransferFormState extends ConsumerState<TransferForm> {
               }
 
               // 统一处理：自动/手动同步与状态刷新
-              await handleLocalChange(ref, ledgerId: ledgerId, background: true);
+              await handleLocalChange(ref,
+                  ledgerId: ledgerId, background: true);
               // 刷新统计
               ref.invalidate(countsForLedgerProvider(ledgerId));
               ref.read(statsRefreshProvider.notifier).state++;
@@ -238,6 +294,36 @@ class _TransferFormState extends ConsumerState<TransferForm> {
     );
   }
 
+  /// 过滤账户：
+  /// - 转出账户(isFrom=true): 完全排除所有借贷账户
+  /// - 转入账户(isFrom=false): 只排除已还清的借贷账户(余额>=0)
+  Future<List<Account>> _filterRepaidDebtAccounts(List<Account> accounts,
+      {required bool isFrom}) async {
+    final repo = ref.read(repositoryProvider);
+    final filtered = <Account>[];
+    for (final account in accounts) {
+      // 非借贷账户直接保留
+      if (account.type != 'loan') {
+        filtered.add(account);
+        continue;
+      }
+
+      // 转出账户：完全排除借贷账户
+      if (isFrom) {
+        continue; // 跳过所有借贷账户
+      }
+
+      // 转入账户：检查余额
+      final balance = await repo.getAccountBalance(account.id);
+
+      // 只保留余额为负数（还有欠款）的借贷账户
+      if (balance < 0) {
+        filtered.add(account);
+      }
+    }
+    return filtered;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -259,83 +345,107 @@ class _TransferFormState extends ConsumerState<TransferForm> {
               padding: const EdgeInsets.all(32),
               child: Text(
                 l10n.transferSelectAccount,
-                style: TextStyle(color: Colors.grey[600]),
+                style: TextStyle(color: BeeTokens.textSecondary(context)),
               ),
             ),
           );
         }
 
-        // 根据转出账户过滤转入账户列表
-        final toAccounts = _fromAccountId != null
-            ? accounts.where((a) => a.id != _fromAccountId).toList()
-            : accounts;
+        // ✅ 同时过滤转出和转入账户
+        return FutureBuilder<Map<String, List<Account>>>(
+            future: Future.wait([
+              _filterRepaidDebtAccounts(accounts, isFrom: true), // 转出账户
+              _filterRepaidDebtAccounts(accounts, isFrom: false), // 转入账户
+            ]).then((results) => {
+                  'from': results[0],
+                  'to': results[1],
+                }),
+            builder: (context, snapshot) {
+              // 加载中显示loading
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 1. 转出账户标题（居中）
-              Center(
-                child: Text(
-                  l10n.transferFromAccount,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: BeeTokens.textPrimary(context),
-                  ),
+              final fromAccounts = snapshot.data!['from']!;
+              final toAccountsBase = snapshot.data!['to']!;
+
+              // 根据转出账户过滤转入账户列表
+              final toAccounts = _fromAccountId != null
+                  ? toAccountsBase.where((a) => a.id != _fromAccountId).toList()
+                  : toAccountsBase;
+
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 1. 转出账户标题（居中）
+                    Center(
+                      child: Text(
+                        l10n.transferFromAccount,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: BeeTokens.textPrimary(context),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // 2. 转出账户网格（2行4列）
+                    _buildAccountGrid(fromAccounts, true, primary),
+
+                    const SizedBox(height: 20),
+
+                    // 3. 分类选择
+                    Text(
+                      l10n.transferCategoryType,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: BeeTokens.textPrimary(context),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _buildCategorySelector(primary),
+
+                    const SizedBox(height: 16),
+
+                    // 4. 分隔线 + 箭头
+                    Row(
+                      children: [
+                        Expanded(
+                            child: Divider(
+                                color: BeeTokens.divider(context),
+                                thickness: 1)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Icon(Icons.arrow_downward,
+                              color: primary, size: 20),
+                        ),
+                        Expanded(
+                            child: Divider(
+                                color: BeeTokens.divider(context),
+                                thickness: 1)),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // 5. Tab 切换
+                    _buildTargetTab(primary),
+
+                    const SizedBox(height: 16),
+
+                    // 6. 根据 Tab 显示内容
+                    if (_selectedTargetTab == 0)
+                      _buildAccountGrid(toAccounts, false, primary)
+                    else
+                      _buildOthersHint(),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 16),
-
-              // 2. 转出账户网格（2行4列）
-              _buildAccountGrid(accounts, true, primary),
-
-              const SizedBox(height: 20),
-
-              // 3. 分类选择
-              Text(
-                l10n.transferCategoryType,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[700],
-                ),
-              ),
-              const SizedBox(height: 12),
-              _buildCategorySelector(primary),
-
-              const SizedBox(height: 16),
-
-              // 4. 分隔线 + 箭头
-              Row(
-                children: [
-                  Expanded(
-                      child: Divider(color: Colors.grey[300], thickness: 1)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Icon(Icons.arrow_downward, color: primary, size: 20),
-                  ),
-                  Expanded(
-                      child: Divider(color: Colors.grey[300], thickness: 1)),
-                ],
-              ),
-
-              const SizedBox(height: 16),
-
-              // 5. Tab 切换
-              _buildTargetTab(primary),
-
-              const SizedBox(height: 16),
-
-              // 6. 根据 Tab 显示内容
-              if (_selectedTargetTab == 0)
-                _buildAccountGrid(toAccounts, false, primary)
-              else
-                _buildOthersHint(),
-            ],
-          ),
-        );
+              );
+            });
       },
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (err, stack) => Center(
@@ -427,9 +537,9 @@ class _TransferFormState extends ConsumerState<TransferForm> {
   Widget _buildPlaceholderCard() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: BeeTokens.surfaceCapsule(context),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[300]!, width: 1),
+        border: Border.all(color: BeeTokens.borderStrong(context), width: 1),
       ),
     );
   }
@@ -554,12 +664,13 @@ class _TransferFormState extends ConsumerState<TransferForm> {
     );
   }
 
-// Tab 切换
+// Tab 切换（现代化设计）
   Widget _buildTargetTab(Color primary) {
     return Container(
       height: 40,
+      padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: BeeTokens.surfaceCapsule(context),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -572,10 +683,21 @@ class _TransferFormState extends ConsumerState<TransferForm> {
                   _toAccountId = _savedToAccountId;
                 }
               }),
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
                 decoration: BoxDecoration(
                   color: _selectedTargetTab == 0 ? primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
+                  boxShadow: _selectedTargetTab == 0
+                      ? [
+                          BoxShadow(
+                            color: primary.withValues(alpha: 0.3),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          )
+                        ]
+                      : null,
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -583,7 +705,7 @@ class _TransferFormState extends ConsumerState<TransferForm> {
                   style: TextStyle(
                     color: _selectedTargetTab == 0
                         ? Colors.white
-                        : Colors.grey[700],
+                        : BeeTokens.textSecondary(context),
                     fontWeight: _selectedTargetTab == 0
                         ? FontWeight.w600
                         : FontWeight.normal,
@@ -608,10 +730,21 @@ class _TransferFormState extends ConsumerState<TransferForm> {
                   await _openAmountSheet();
                 }
               },
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
                 decoration: BoxDecoration(
                   color: _selectedTargetTab == 1 ? primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
+                  boxShadow: _selectedTargetTab == 1
+                      ? [
+                          BoxShadow(
+                            color: primary.withOpacity(0.3),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          )
+                        ]
+                      : null,
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -619,7 +752,7 @@ class _TransferFormState extends ConsumerState<TransferForm> {
                   style: TextStyle(
                     color: _selectedTargetTab == 1
                         ? Colors.white
-                        : Colors.grey[700],
+                        : BeeTokens.textSecondary(context),
                     fontWeight: _selectedTargetTab == 1
                         ? FontWeight.w600
                         : FontWeight.normal,
@@ -641,7 +774,7 @@ class _TransferFormState extends ConsumerState<TransferForm> {
       child: Text(
         AppLocalizations.of(context).transferTargetOthersHint,
         style: TextStyle(
-          color: Colors.grey[600],
+          color: BeeTokens.textSecondary(context),
           fontSize: 14,
         ),
       ),
@@ -668,20 +801,36 @@ class _TransferFormState extends ConsumerState<TransferForm> {
           }
         });
 
+        // ✅ 如果选择的是转入账户（loan/credit_card），自动选择还款分类
+        if (!isFrom) {
+          await _onToAccountChanged();
+        }
+
         // 如果两个账户都已选择，自动弹出金额输入弹窗
         if (_fromAccountId != null && _toAccountId != null) {
           await _openAmountSheet();
         }
       },
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
         decoration: BoxDecoration(
-          color: isSelected ? primary.withValues(alpha: 0.1) : Colors.white,
+          color: isSelected
+              ? primary.withValues(alpha: 0.1)
+              : BeeTokens.surface(context),
           border: Border.all(
-            color: isSelected ? primary : Colors.grey[300]!,
+            color: isSelected ? primary : BeeTokens.borderStrong(context),
             width: isSelected ? 2 : 1,
           ),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: primary.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  )
+                ]
+              : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -689,7 +838,7 @@ class _TransferFormState extends ConsumerState<TransferForm> {
             Icon(
               AccountUtils.getIconForType(account.type),
               size: 32,
-              color: isSelected ? primary : Colors.grey[600],
+              color: isSelected ? primary : BeeTokens.iconSecondary(context),
             ),
             const SizedBox(height: 8),
             Padding(
@@ -699,7 +848,7 @@ class _TransferFormState extends ConsumerState<TransferForm> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                  color: isSelected ? primary : Colors.grey[800],
+                  color: isSelected ? primary : BeeTokens.textPrimary(context),
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

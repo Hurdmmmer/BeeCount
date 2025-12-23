@@ -27,6 +27,7 @@ class CapsuleSwitcher<T> extends StatelessWidget {
   final Color? unselectedTextColor;
   final double height;
   final BorderRadius? borderRadius;
+  final double sliderOffset; // ✅ 新增：滑块偏移量（相对于itemWidth的比例）
 
   const CapsuleSwitcher({
     super.key,
@@ -39,6 +40,7 @@ class CapsuleSwitcher<T> extends StatelessWidget {
     this.unselectedTextColor,
     this.height = 40,
     this.borderRadius,
+    this.sliderOffset = 0.0, // 默认不偏移
   });
 
   @override
@@ -63,10 +65,9 @@ class CapsuleSwitcher<T> extends StatelessWidget {
         final availableWidth = constraints.maxWidth - padding * 2;
         final itemWidth = availableWidth / options.length;
 
-        // 滑块位置：基于均分宽度 + 比例偏移（解决 Row 内部布局的微小偏差）
-        // 使用负比例让滑块稍微向左，适配不同屏幕尺寸
+        // ✅ 滑块位置：使用可配置的偏移量（支持独立微调）
         final sliderLeft =
-            padding + selectedIndex * itemWidth + itemWidth * -0.03;
+            padding + selectedIndex * itemWidth + itemWidth * sliderOffset;
 
         return Container(
           height: height,

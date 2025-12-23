@@ -16,6 +16,11 @@ import '../../utils/category_utils.dart';
 
 enum SortType { timeAsc, timeDesc, amountAsc, amountDesc }
 
+/// 分类详情页面
+/// - 用于显示分类的交易记录
+/// - 支持周期筛选
+/// - 支持排序
+/// - 支持编辑和迁移分类
 class CategoryDetailPage extends ConsumerStatefulWidget {
   final int categoryId;
   final String categoryName;

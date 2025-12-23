@@ -426,6 +426,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsToday => 'Today';
 
   @override
+  String get analyticsViewModeList => 'List';
+
+  @override
+  String get analyticsViewModeChart => 'Chart';
+
+  @override
+  String get analyticsNoData => 'No Data';
+
+  @override
+  String get categoryDetailNoCategoryId => 'Invalid Category ID';
+
+  @override
   String get splashAppName => 'Bee Accounting';
 
   @override
@@ -1467,6 +1479,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get categoryExpenseList =>
       'Dining-Transport-Shopping-Entertainment-Home-Family-Communication-Utilities-Housing-Medical-Education-Pets-Sports-Digital-Travel-Alcohol & Tobacco-Baby Care-Beauty-Repair-Social-Learning-Car-Taxi-Subway-Delivery-Property-Parking-Donation-Gift-Tax-Beverage-Clothing-Snacks-Red Packet-Fruit-Game-Book-Lover-Decoration-Daily Goods-Lottery-Stock-Social Security-Express-Work';
+
+  @override
+  String get categoryTransferList => 'Repayment';
 
   @override
   String get categoryIncomeList =>
@@ -4922,4 +4937,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analyticsTransactionCount => 'Transactions';
+
+  @override
+  String get debt => 'Debt';
+
+  @override
+  String get transferDebtAccountRepaid =>
+      'This debt account is repaid, no need to transfer';
+
+  @override
+  String get transferLoanError =>
+      'Transfer amount cannot be greater than loan amount';
 }

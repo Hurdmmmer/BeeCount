@@ -420,6 +420,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get analyticsToday => '今天';
 
   @override
+  String get analyticsViewModeList => '列表';
+
+  @override
+  String get analyticsViewModeChart => '图表';
+
+  @override
+  String get analyticsNoData => '暂无数据';
+
+  @override
+  String get categoryDetailNoCategoryId => '无效的分类ID';
+
+  @override
   String get splashAppName => '蜜蜂记账';
 
   @override
@@ -1440,6 +1452,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get categoryExpenseList =>
       '餐饮-交通-购物-娱乐-居家-家庭-通讯-水电-住房-医疗-教育-宠物-运动-数码-旅行-烟酒-母婴-美容-维修-社交-学习-汽车-打车-地铁-外卖-物业-停车-捐赠-礼金-纳税-饮料-服装-零食-红包-水果-游戏-书-爱人-装修-日用品-彩票-股票-社保-快递-工作';
+
+  @override
+  String get categoryTransferList => '还款';
 
   @override
   String get categoryIncomeList =>
@@ -4721,6 +4736,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get analyticsTransactionCount => '笔数';
+
+  @override
+  String get debt => '负债';
+
+  @override
+  String get transferDebtAccountRepaid => '该借贷账户已还清，无需继续转账';
+
+  @override
+  String get transferLoanError => '转账金额不能大于欠款金额';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -5137,6 +5161,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get analyticsToday => '今天';
+
+  @override
+  String get analyticsViewModeList => '列表';
+
+  @override
+  String get analyticsViewModeChart => '圖表';
+
+  @override
+  String get analyticsNoData => '暫無數據';
+
+  @override
+  String get categoryDetailNoCategoryId => '無效的分類ID';
 
   @override
   String get splashAppName => '蜜蜂記帳';
@@ -6159,6 +6195,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get categoryExpenseList =>
       '餐飲-交通-購物-娛樂-居家-家庭-通訊-水電-住房-醫療-教育-寵物-運動-數碼-旅行-煙酒-母嬰-美容-維修-社交-學習-汽車-打車-地鐵-外賣-物業-停車-捐贈-禮金-納稅-飲料-服裝-零食-紅包-水果-遊戲-書-愛人-裝修-日用品-彩票-股票-社保-快遞-工作';
+
+  @override
+  String get categoryTransferList => '還款';
 
   @override
   String get categoryIncomeList =>
@@ -9265,4 +9304,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get analyticsTransactionCount => '筆數';
+
+  @override
+  String get debt => '負債';
+
+  @override
+  String get transferDebtAccountRepaid => '該借貸賬戶已還清，無需繼續轉賬';
+
+  @override
+  String get transferLoanError => '轉賬金額不能大於欠款金額';
 }

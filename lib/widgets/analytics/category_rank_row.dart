@@ -9,6 +9,13 @@ import '../../providers.dart';
 import '../../pages/transaction/category_detail_page.dart';
 import '../../l10n/app_localizations.dart';
 
+/// 分类排行行组件
+///
+/// 显示单个分类的统计信息，包括：
+/// - 分类图标和名称
+/// - 金额和百分比
+/// - 渐变进度条
+/// - 可展开的二级分类
 class CategoryRankRow extends ConsumerStatefulWidget {
   final int? categoryId; // 分类ID
   final String name;
@@ -193,40 +200,41 @@ class _CategoryRankRowState extends ConsumerState<CategoryRankRow> {
     return InkWell(
       onTap:
           isTopLevel ? _handleTopLevelTap : () => _handleTap(categoryId, name),
-      splashColor: isTopLevel ? Colors.transparent : null, // 一级分类无水波纹
-      highlightColor: isTopLevel ? Colors.transparent : null, // 一级分类无高亮
+      splashColor: widget.color.withOpacity(0.1),
+      highlightColor: widget.color.withOpacity(0.05),
+      borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: EdgeInsets.only(
-          left: isTopLevel ? 0 : 16.0, // 二级分类缩进
-          top: isTopLevel ? 10.0 : 8.0,
-          bottom: isTopLevel ? 10.0 : 8.0,
+        padding: EdgeInsets.symmetric(
+          vertical: isTopLevel ? 12 : 10,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            // 二级分类缩进
+            if (!isTopLevel) const SizedBox(width: 16),
+
+            // 图标容器（现代化设计）
             Container(
-              width: isTopLevel ? 44 : 38,
-              height: isTopLevel ? 44 : 38,
+              width: isTopLevel ? 48 : 42,
+              height: isTopLevel ? 48 : 42,
               decoration: BoxDecoration(
-                color: isTopLevel
-                    ? Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: 0.12)
-                    : widget.color.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
+                color: widget.color.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(isTopLevel ? 14 : 12),
               ),
               child: Icon(
                 _getIconData(iconName, name),
                 color: widget.color,
-                size: isTopLevel ? 20 : 18,
+                size: isTopLevel ? 24 : 20,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
+
+            // 分类信息
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // 第一行：分类名 + 金额
                   Row(
                     children: [
                       Expanded(
@@ -235,51 +243,85 @@ class _CategoryRankRowState extends ConsumerState<CategoryRankRow> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style:
-                              Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    fontSize: isTopLevel ? 14 : 13,
+                              Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                    fontSize: isTopLevel ? 15 : 14,
+                                    fontWeight: isTopLevel
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                    height: 1.3,
                                   ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 12),
                       AmountText(
                         value: value,
                         signed: false,
                         decimals: 0,
-                        style: TextStyle(fontSize: isTopLevel ? 14 : 13),
+                        style: TextStyle(
+                          fontSize: isTopLevel ? 16 : 14,
+                          fontWeight:
+                              isTopLevel ? FontWeight.w700 : FontWeight.w600,
+                          height: 1.3,
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
+
+                  // 第二行：百分比 + 进度条
                   Row(
                     children: [
-                      Text(
-                        '${(percent * 100).toStringAsFixed(1)}%',
-                        style:
-                            Theme.of(context).textTheme.labelMedium?.copyWith(
-                                  color: BeeTokens.textTertiary(context),
-                                  fontSize: isTopLevel ? 12 : 11,
-                                ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: Stack(
-                      children: [
-                        Container(
-                          height: isTopLevel ? 6 : 5,
-                          color: widget.color.withValues(alpha: 0.15),
+                      // 百分比
+                      SizedBox(
+                        width: 50,
+                        child: Text(
+                          '${(percent * 100).toStringAsFixed(1)}%',
+                          style:
+                              Theme.of(context).textTheme.labelMedium?.copyWith(
+                                    color: widget.color,
+                                    fontSize: isTopLevel ? 12 : 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                         ),
-                        FractionallySizedBox(
-                          widthFactor: percent.clamp(0, 1),
-                          child: Container(
-                            height: isTopLevel ? 6 : 5,
-                            color: widget.color.withValues(alpha: 0.9),
+                      ),
+                      const SizedBox(width: 8),
+
+                      // 渐变进度条
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(2),
+                          child: Stack(
+                            children: [
+                              // 背景（淡色）
+                              Container(
+                                height: isTopLevel ? 4 : 3.5,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(2),
+                                  color: widget.color.withOpacity(0.12),
+                                ),
+                              ),
+                              // 前景（实际进度，带渐变）
+                              FractionallySizedBox(
+                                widthFactor: percent.clamp(0, 1),
+                                alignment: Alignment.centerLeft,
+                                child: Container(
+                                  height: isTopLevel ? 4 : 3.5,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(2),
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        widget.color,
+                                        widget.color.withOpacity(0.7),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ],
               ),

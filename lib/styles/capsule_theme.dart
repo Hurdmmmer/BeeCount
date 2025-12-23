@@ -74,6 +74,7 @@ class CapsuleTheme {
       selectedBackgroundColor: style.selectedBg,
       selectedTextColor: style.selectedFg,
       unselectedTextColor: style.unselectedFg,
+      sliderOffset: -0.05, // ✅ 年月日专用偏移
     );
   }
 
@@ -115,6 +116,7 @@ class CapsuleTheme {
       selectedBackgroundColor: style.selectedBg,
       selectedTextColor: style.selectedFg,
       unselectedTextColor: style.unselectedFg,
+      sliderOffset: -0.03, // ✅ 分类切换器不需要偏移
     );
   }
 }

@@ -843,6 +843,30 @@ abstract class AppLocalizations {
   /// **'Today'**
   String get analyticsToday;
 
+  /// No description provided for @analyticsViewModeList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get analyticsViewModeList;
+
+  /// No description provided for @analyticsViewModeChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart'**
+  String get analyticsViewModeChart;
+
+  /// No description provided for @analyticsNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No Data'**
+  String get analyticsNoData;
+
+  /// No description provided for @categoryDetailNoCategoryId.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Category ID'**
+  String get categoryDetailNoCategoryId;
+
   /// No description provided for @splashAppName.
   ///
   /// In en, this message translates to:
@@ -2732,6 +2756,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dining-Transport-Shopping-Entertainment-Home-Family-Communication-Utilities-Housing-Medical-Education-Pets-Sports-Digital-Travel-Alcohol & Tobacco-Baby Care-Beauty-Repair-Social-Learning-Car-Taxi-Subway-Delivery-Property-Parking-Donation-Gift-Tax-Beverage-Clothing-Snacks-Red Packet-Fruit-Game-Book-Lover-Decoration-Daily Goods-Lottery-Stock-Social Security-Express-Work'**
   String get categoryExpenseList;
+
+  /// No description provided for @categoryTransferList.
+  ///
+  /// In en, this message translates to:
+  /// **'Repayment'**
+  String get categoryTransferList;
 
   /// No description provided for @categoryIncomeList.
   ///
@@ -8981,6 +9011,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transactions'**
   String get analyticsTransactionCount;
+
+  /// No description provided for @debt.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get debt;
+
+  /// No description provided for @transferDebtAccountRepaid.
+  ///
+  /// In en, this message translates to:
+  /// **'This debt account is repaid, no need to transfer'**
+  String get transferDebtAccountRepaid;
+
+  /// No description provided for @transferLoanError.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer amount cannot be greater than loan amount'**
+  String get transferLoanError;
 }
 
 class _AppLocalizationsDelegate

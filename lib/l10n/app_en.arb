@@ -263,6 +263,10 @@
   "analyticsSwipeToSwitch": "Swipe to switch",
   "analyticsAllYears": "All Years",
   "analyticsToday": "Today",
+  "analyticsViewModeList": "List",
+  "analyticsViewModeChart": "Chart",
+  "analyticsNoData": "No Data",
+  "categoryDetailNoCategoryId": "Invalid Category ID",
   "splashAppName": "Bee Accounting",
   "splashSlogan": "Record Every Drop",
   "splashSecurityTitle": "Open Source Data Security",
@@ -869,6 +873,7 @@
   "categoryParentRequired": "Please select parent category",
   "categoryParentRequiredTitle": "Error",
   "categoryExpenseList": "Dining-Transport-Shopping-Entertainment-Home-Family-Communication-Utilities-Housing-Medical-Education-Pets-Sports-Digital-Travel-Alcohol & Tobacco-Baby Care-Beauty-Repair-Social-Learning-Car-Taxi-Subway-Delivery-Property-Parking-Donation-Gift-Tax-Beverage-Clothing-Snacks-Red Packet-Fruit-Game-Book-Lover-Decoration-Daily Goods-Lottery-Stock-Social Security-Express-Work",
+  "categoryTransferList": "Repayment",
   "categoryIncomeList": "Salary-Investment-Red Packet-Bonus-Reimbursement-Part-time-Gift-Interest-Refund-Investment Income-Second-hand-Social Benefit-Tax Refund-Provident Fund",
   "categoryExpenseDining": "Dining-Breakfast-Lunch-Dinner-Meituan Delivery-Ele.me Delivery-JD Delivery-Restaurant-Food",
   "categoryExpenseSnacks": "Cookies-Chips-Candy-Chocolate-Nuts",
@@ -2308,5 +2313,8 @@
   "amount": "Amount",
   "newAccount": "New Account",
   "accountInitialBalanceInvalid": "Please enter a valid amount",
-  "analyticsTransactionCount": "Transactions"
+  "analyticsTransactionCount": "Transactions",
+  "debt": "Debt",
+  "transferDebtAccountRepaid": "This debt account is repaid, no need to transfer",
+  "transferLoanError": "Transfer amount cannot be greater than loan amount"
 }

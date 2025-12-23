@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../styles/tokens.dart';
+import '../../utils/ui_scale_extensions.dart'; // ✅ 响应式支持
 import '../../l10n/app_localizations.dart';
-import '../biz/amount_text.dart';
+import '../animated_number.dart';
 
 /// ✨ 汇总信息卡片 - 大数据卡片风格
 /// 固定高度140px，居中显示，金额突出
@@ -24,6 +25,7 @@ class AnalyticsSummary extends ConsumerWidget {
   final int? txCount; // 交易笔数（单一视图使用）
   final int? expenseTxCount; // 支出交易笔数（汇总视图使用）
   final int? incomeTxCount; // 收入交易笔数（汇总视图使用）
+  final String currencySymbol; // 货币符号
 
   const AnalyticsSummary({
     super.key,
@@ -31,6 +33,7 @@ class AnalyticsSummary extends ConsumerWidget {
     required this.isExpense,
     required this.total,
     required this.avg,
+    required this.currencySymbol,
     this.isSummary = false,
     this.expenseTotal,
     this.incomeTotal,
@@ -62,20 +65,19 @@ class AnalyticsSummary extends ConsumerWidget {
         avgLabel = l10n.analyticsDailyAvg;
     }
 
-    // ✨ 紧凑布局容器：从140px降至70px
-    return SizedBox(
-      height: 70,
+    // ✅ 响应式布局：移除固定高度，让内容自适应
+    return IntrinsicHeight(
       child: isSummary
-          ? _buildSummaryView(context, l10n, avgLabel)
-          : _buildSingleView(context, l10n, avgLabel),
+          ? _buildSummaryView(context, ref, l10n, avgLabel, currencySymbol)
+          : _buildSingleView(context, ref, l10n, avgLabel),
     );
   }
 
   /// 单一视图（收入/支出/结余）
   /// 结余页面：2列布局（总额+平均）
   /// 其他页面：3列布局（总额+平均+笔数）
-  Widget _buildSingleView(
-      BuildContext context, AppLocalizations l10n, String avgLabel) {
+  Widget _buildSingleView(BuildContext context, WidgetRef ref,
+      AppLocalizations l10n, String avgLabel) {
     final titleWord = isBalance
         ? l10n.analyticsBalance
         : (isExpense ? l10n.analyticsExpense : l10n.analyticsIncome);
@@ -99,35 +101,38 @@ class AnalyticsSummary extends ConsumerWidget {
                 Text(
                   l10n.analyticsTotal(titleWord),
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 9.0.scaled(context, ref), // ✅ 响应式字体
                     color: BeeTokens.textSecondary(context),
                   ),
                 ),
-                const SizedBox(height: 4),
-                AmountText(
-                  value: total,
+                AnimatedAmount(
+                  amount: total,
+                  currencySymbol: currencySymbol,
+                  decimals: 0,
                   signed: false,
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 18.0.scaled(context, ref), // ✅ 响应式字体
                     fontWeight: FontWeight.w700,
                     color: color,
-                    height: 1.1,
+                    height: 1.0, // ✅ 减小行高
                   ),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(width: 8),
+          SizedBox(width: 8.0.scaled(context, ref)), // ✅ 响应式间距
 
           // 分割线
-          Container(
-            width: 1,
-            height: 40,
-            color: BeeTokens.textTertiary(context).withValues(alpha: 0.2),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 30), // ✅ 最小高度
+            child: Container(
+              width: 1,
+              color: BeeTokens.textTertiary(context).withValues(alpha: 0.2),
+            ),
           ),
 
-          const SizedBox(width: 8),
+          SizedBox(width: 8.0.scaled(context, ref)), // ✅ 响应式间距
 
           // 列2：日均数据
           Expanded(
@@ -138,16 +143,18 @@ class AnalyticsSummary extends ConsumerWidget {
                 Text(
                   l10n.analyticsAverage(avgLabel),
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 11.0.scaled(context, ref), // ✅ 响应式字体
                     color: BeeTokens.textSecondary(context),
                   ),
                 ),
-                const SizedBox(height: 4),
-                AmountText(
-                  value: avg,
+                SizedBox(height: 4.0.scaled(context, ref)), // ✅ 响应式间距
+                AnimatedAmount(
+                  amount: avg,
+                  currencySymbol: currencySymbol,
+                  decimals: 0,
                   signed: false,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 16.0.scaled(context, ref), // ✅ 响应式字体
                     fontWeight: FontWeight.w600,
                     color: BeeTokens.textSecondary(context),
                     height: 1.1,
@@ -174,19 +181,20 @@ class AnalyticsSummary extends ConsumerWidget {
               Text(
                 l10n.analyticsTotal(titleWord),
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 9.0.scaled(context, ref), // ✅ 响应式标签字体
                   color: BeeTokens.textSecondary(context),
                 ),
               ),
-              const SizedBox(height: 4),
-              AmountText(
-                value: total,
+              AnimatedAmount(
+                amount: total,
+                currencySymbol: currencySymbol,
+                decimals: 0,
                 signed: false,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 18.0.scaled(context, ref), // ✅ 响应式金额字体
                   fontWeight: FontWeight.w700,
                   color: color,
-                  height: 1.1,
+                  height: 1.0, // ✅ 减小行高
                 ),
               ),
             ],
@@ -196,10 +204,12 @@ class AnalyticsSummary extends ConsumerWidget {
         const SizedBox(width: 8),
 
         // 分割线1
-        Container(
-          width: 1,
-          height: 40,
-          color: BeeTokens.textTertiary(context).withValues(alpha: 0.2),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 30),
+          child: Container(
+            width: 1,
+            color: BeeTokens.textTertiary(context).withValues(alpha: 0.2),
+          ),
         ),
 
         const SizedBox(width: 8),
@@ -214,19 +224,20 @@ class AnalyticsSummary extends ConsumerWidget {
               Text(
                 l10n.analyticsAverage(avgLabel),
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 9.0.scaled(context, ref), // ✅ 响应式字体
                   color: BeeTokens.textSecondary(context),
                 ),
               ),
-              const SizedBox(height: 4),
-              AmountText(
-                value: avg,
+              AnimatedAmount(
+                amount: avg,
+                currencySymbol: currencySymbol,
+                decimals: 0,
                 signed: false,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 14.0.scaled(context, ref), // ✅ 响应式字体
                   fontWeight: FontWeight.w600,
                   color: BeeTokens.textSecondary(context),
-                  height: 1.1,
+                  height: 1.0, // ✅ 减小行高
                 ),
               ),
             ],
@@ -236,10 +247,12 @@ class AnalyticsSummary extends ConsumerWidget {
         const SizedBox(width: 8),
 
         // 分割线2
-        Container(
-          width: 1,
-          height: 40,
-          color: BeeTokens.textTertiary(context).withValues(alpha: 0.2),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 30),
+          child: Container(
+            width: 1,
+            color: BeeTokens.textTertiary(context).withValues(alpha: 0.2),
+          ),
         ),
 
         const SizedBox(width: 8),
@@ -254,18 +267,18 @@ class AnalyticsSummary extends ConsumerWidget {
               Text(
                 l10n.analyticsTransactionCount,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 9.0.scaled(context, ref), // ✅ 响应式字体
                   color: BeeTokens.textSecondary(context),
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                '${txCount ?? 0}',
+              AnimatedNumber(
+                value: (txCount ?? 0).toDouble(),
+                decimals: 0,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 14.0.scaled(context, ref), // ✅ 响应式字体
                   fontWeight: FontWeight.w600,
                   color: BeeTokens.textSecondary(context),
-                  height: 1.1,
+                  height: 1.0, // ✅ 减小行高
                 ),
               ),
             ],
@@ -275,14 +288,11 @@ class AnalyticsSummary extends ConsumerWidget {
     );
   }
 
-  /// 汇总视图（全部模式）- 3列紧凑布局
-  Widget _buildSummaryView(
-      BuildContext context, AppLocalizations l10n, String avgLabel) {
+  Widget _buildSummaryView(BuildContext context, WidgetRef ref,
+      AppLocalizations l10n, String avgLabel, String currencySymbol) {
     final expense = expenseTotal ?? 0.0;
     final income = incomeTotal ?? 0.0;
     final balance = income - expense;
-    final expenseAvgValue = expenseAvg ?? 0.0;
-    final incomeAvgValue = incomeAvg ?? 0.0;
 
     final incomeColorValue = incomeColor ?? Colors.green.shade600;
     final expenseColorValue = expenseColor ?? Colors.orange.shade700;
@@ -302,40 +312,22 @@ class AnalyticsSummary extends ConsumerWidget {
               Text(
                 l10n.analyticsTotalExpense,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 9.0.scaled(context, ref), // ✅ 响应式标签
                   color: BeeTokens.textSecondary(context),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 4),
-              AmountText(
-                value: expense,
+              AnimatedAmount(
+                amount: expense,
+                currencySymbol: currencySymbol,
+                decimals: 0,
                 signed: false,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 18.0.scaled(context, ref), // ✅ 响应式字体
                   fontWeight: FontWeight.w700,
                   color: expenseColorValue,
-                  height: 1.1,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                l10n.analyticsAvgExpense(avgLabel),
-                style: TextStyle(
-                  fontSize: 9,
-                  color: BeeTokens.textTertiary(context),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              AmountText(
-                value: expenseAvgValue,
-                signed: false,
-                style: TextStyle(
-                  fontSize: 9,
-                  color: BeeTokens.textTertiary(context),
-                  fontWeight: FontWeight.w600,
+                  height: 1.0,
                 ),
               ),
             ],
@@ -345,10 +337,12 @@ class AnalyticsSummary extends ConsumerWidget {
         const SizedBox(width: 8),
 
         // 分割线1
-        Container(
-          width: 1,
-          height: 40,
-          color: BeeTokens.textTertiary(context).withValues(alpha: 0.2),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 30),
+          child: Container(
+            width: 1,
+            color: BeeTokens.textTertiary(context).withValues(alpha: 0.2),
+          ),
         ),
 
         const SizedBox(width: 8),
@@ -362,40 +356,22 @@ class AnalyticsSummary extends ConsumerWidget {
               Text(
                 l10n.analyticsTotalIncome,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 9.0.scaled(context, ref), // ✅ 响应式标签
                   color: BeeTokens.textSecondary(context),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 4),
-              AmountText(
-                value: income,
+              AnimatedAmount(
+                amount: income,
+                currencySymbol: currencySymbol,
+                decimals: 0,
                 signed: false,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 18.0.scaled(context, ref), // ✅ 响应式字体
                   fontWeight: FontWeight.w700,
                   color: incomeColorValue,
-                  height: 1.1,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                l10n.analyticsAvgIncome(avgLabel),
-                style: TextStyle(
-                  fontSize: 9,
-                  color: BeeTokens.textTertiary(context),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              AmountText(
-                value: incomeAvgValue,
-                signed: false,
-                style: TextStyle(
-                  fontSize: 9,
-                  color: BeeTokens.textTertiary(context),
-                  fontWeight: FontWeight.w600,
+                  height: 1.0,
                 ),
               ),
             ],
@@ -405,10 +381,12 @@ class AnalyticsSummary extends ConsumerWidget {
         const SizedBox(width: 8),
 
         // 分割线2
-        Container(
-          width: 1,
-          height: 40,
-          color: BeeTokens.textTertiary(context).withValues(alpha: 0.2),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 30),
+          child: Container(
+            width: 1,
+            color: BeeTokens.textTertiary(context).withValues(alpha: 0.2),
+          ),
         ),
 
         const SizedBox(width: 8),
@@ -422,21 +400,22 @@ class AnalyticsSummary extends ConsumerWidget {
               Text(
                 l10n.analyticsBalance,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 9.0.scaled(context, ref), // ✅ 响应式标签
                   color: BeeTokens.textSecondary(context),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 4),
-              AmountText(
-                value: balance,
+              AnimatedAmount(
+                amount: balance,
+                currencySymbol: currencySymbol,
+                decimals: 0,
                 signed: false,
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 18.0.scaled(context, ref), // ✅ 响应式字体
                   fontWeight: FontWeight.w700,
                   color: balanceColor,
-                  height: 1.1,
+                  height: 1.0, // ✅ 减小行高
                 ),
               ),
             ],

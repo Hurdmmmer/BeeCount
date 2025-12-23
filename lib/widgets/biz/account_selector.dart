@@ -1,3 +1,4 @@
+import 'package:beecount/styles/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:collection/collection.dart';
@@ -237,7 +238,7 @@ class _AccountSelectorState extends ConsumerState<AccountSelector> {
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Container(
-          width: 90, // 加大尺寸，更精致
+          width:80, // 加大尺寸，更精致
           height: 100,
           decoration: BoxDecoration(
             color: isSelected
@@ -246,7 +247,7 @@ class _AccountSelectorState extends ConsumerState<AccountSelector> {
             border: Border.all(
               color: isSelected
                   ? primaryColor // 只有选中时才用主题色
-                  : (isDark ? Colors.white10 : Colors.grey[300]!), // 默认灰色
+                  : BeeTokens.borderStrong(context), 
               width: isSelected ? 2 : 1,
             ),
             borderRadius: BorderRadius.circular(12), // 更大圆角
@@ -263,11 +264,11 @@ class _AccountSelectorState extends ConsumerState<AccountSelector> {
                 )
               else
                 Icon(
-                  AccountUtils.getIconForType(account!.type),
+                  AccountUtils.getIconForType(account.type),
                   size: 32,
                   color: isSelected
                       ? primaryColor
-                      : (isDark ? Colors.white70 : Colors.grey[600]),
+                      :BeeTokens.iconSecondary(context),
                 ),
               const SizedBox(height: 8),
               // 名称
